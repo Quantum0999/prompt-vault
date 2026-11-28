@@ -10,6 +10,17 @@ Everything runs on your computer. There are no accounts, no cloud services, no A
 
 ![Prompt Library](docs/screenshots/library-light.png)
 
+## Download
+
+Ready-to-run apps with Java built in, so there is nothing else to install. All downloads are on the [Releases page](https://github.com/Quantum0999/prompt-vault/releases/latest).
+
+| System | Download | How to start |
+|---|---|---|
+| **Mac** (Apple Silicon: M1 and newer) | [Prompt Vault - Mac.zip](https://github.com/Quantum0999/prompt-vault/releases/download/v1.0.0/Prompt.Vault.-.Mac.zip) (45 MB) | Unzip, drag **Prompt Vault.app** into Applications and double-click it. The first time, open **System Settings → Privacy & Security** and click **Open Anyway**. |
+| **Windows** | [Prompt Vault - Windows.zip](https://github.com/Quantum0999/prompt-vault/releases/download/v1.0.0/Prompt.Vault.-.Windows.zip) (70 MB) | Right-click the zip, choose **Extract All**, open the folder and double-click **Prompt Vault.exe**. If Windows says *Windows protected your PC*, click **More info**, then **Run anyway**. |
+
+The apps are not signed with a paid certificate, which is why macOS and Windows ask once before the first launch. To build and run from source instead, see [Running the application](#running-the-application).
+
 ## Features
 
 **Prompt Library**
