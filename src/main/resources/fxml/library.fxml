@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ListView?>
+<?import javafx.scene.control.TextArea?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.control.ToggleButton?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+
+<HBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.promptvault.controller.PromptController">
+
+    <!-- Left: searchable list of prompts -->
+    <VBox styleClass="list-pane">
+        <HBox styleClass="pane-toolbar">
+            <Label text="Library" styleClass="toolbar-title"/>
+            <Label fx:id="countLabel" styleClass="toolbar-meta"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Button fx:id="newButton" styleClass="icon-button" onAction="#startNewPrompt"/>
+        </HBox>
+
+        <VBox styleClass="list-controls">
+            <StackPane styleClass="search-box">
+                <TextField fx:id="searchField" promptText="Search" styleClass="search-field"/>
+                <StackPane fx:id="searchIcon" styleClass="search-icon" StackPane.alignment="CENTER_LEFT" mouseTransparent="true"/>
+            </StackPane>
+            <HBox styleClass="filter-row">
+                <ComboBox fx:id="categoryFilter" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+                <ToggleButton fx:id="favouritesFilter" styleClass="filter-toggle"/>
+            </HBox>
+        </VBox>
+
+        <StackPane VBox.vgrow="ALWAYS">
+            <ListView fx:id="promptList" styleClass="prompt-list"/>
+            <VBox fx:id="listEmpty" styleClass="list-empty" mouseTransparent="true">
+                <Label fx:id="listEmptyTitle" styleClass="list-empty-title"/>
+                <Label fx:id="listEmptyText" styleClass="hint" wrapText="true"/>
+            </VBox>
+        </StackPane>
+    </VBox>
+
+    <!-- Right: the editor -->
+    <StackPane styleClass="editor-pane" HBox.hgrow="ALWAYS">
+
+        <VBox fx:id="editorEmpty" styleClass="empty-state">
+            <StackPane fx:id="editorEmptyIcon" styleClass="empty-icon"/>
+            <Label text="No prompt selected" styleClass="empty-title"/>
+            <Label text="Pick a prompt from the list or create a new one." styleClass="empty-text" wrapText="true"/>
+            <HBox styleClass="empty-actions">
+                <Button text="New prompt" styleClass="primary" onAction="#startNewPrompt"/>
+            </HBox>
+        </VBox>
+
+        <VBox fx:id="editor" visible="false">
+            <HBox styleClass="pane-toolbar">
+                <Label fx:id="breadcrumbCategory" styleClass="breadcrumb" minWidth="-Infinity"/>
+                <Label text="/" styleClass="breadcrumb" minWidth="-Infinity"/>
+                <Label fx:id="breadcrumbTitle" styleClass="breadcrumb-current" minWidth="0"/>
+                <Label fx:id="statusLabel" styleClass="status-chip" minWidth="-Infinity"/>
+                <Region HBox.hgrow="ALWAYS"/>
+                <ToggleButton fx:id="favouriteButton" styleClass="icon-button, star-toggle" onAction="#toggleFavourite"/>
+                <Button fx:id="historyButton" styleClass="icon-button" onAction="#openHistory"/>
+                <Button fx:id="copyButton" styleClass="icon-button" onAction="#copyPrompt"/>
+                <Button fx:id="deleteButton" styleClass="icon-button, ghost-danger" onAction="#deletePrompt"/>
+                <Region styleClass="toolbar-divider"/>
+                <Button fx:id="discardButton" text="Discard" styleClass="ghost" minWidth="-Infinity" onAction="#discardChanges"/>
+                <Button fx:id="saveButton" text="Save" styleClass="primary" minWidth="-Infinity" onAction="#savePrompt"/>
+            </HBox>
+
+            <VBox styleClass="editor-body" VBox.vgrow="ALWAYS">
+                <TextField fx:id="titleField" promptText="Untitled prompt" styleClass="title-field"/>
+                <TextField fx:id="descriptionField" promptText="Add a short description" styleClass="description-field"/>
+
+                <GridPane styleClass="props">
+                    <columnConstraints>
+                        <ColumnConstraints minWidth="82"/>
+                        <ColumnConstraints prefWidth="280" maxWidth="340" hgrow="SOMETIMES"/>
+                        <ColumnConstraints minWidth="40"/>
+                        <ColumnConstraints minWidth="82"/>
+                        <ColumnConstraints hgrow="ALWAYS"/>
+                    </columnConstraints>
+
+                    <Label text="Category" styleClass="prop-label" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+                    <ComboBox fx:id="categoryBox" editable="true" maxWidth="Infinity"
+                              GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+                    <Label text="Tags" styleClass="prop-label" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+                    <TextField fx:id="tagsField" promptText="comma separated"
+                               GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+
+                    <Label text="Created" styleClass="prop-label" GridPane.rowIndex="0" GridPane.columnIndex="3"/>
+                    <Label fx:id="createdLabel" styleClass="prop-value" GridPane.rowIndex="0" GridPane.columnIndex="4"/>
+                    <Label text="Updated" styleClass="prop-label" GridPane.rowIndex="1" GridPane.columnIndex="3"/>
+                    <Label fx:id="modifiedLabel" styleClass="prop-value" GridPane.rowIndex="1" GridPane.columnIndex="4"/>
+                    <Label text="Versions" styleClass="prop-label" GridPane.rowIndex="2" GridPane.columnIndex="3"/>
+                    <Label fx:id="versionsLabel" styleClass="prop-value" GridPane.rowIndex="2" GridPane.columnIndex="4"/>
+                </GridPane>
+
+                <TextArea fx:id="promptEditor" wrapText="true" styleClass="content-editor" VBox.vgrow="ALWAYS"
+                          promptText="Write the instructions you want to give your AI assistant…"/>
+
+                <HBox styleClass="editor-footer">
+                    <Label fx:id="contentStats" styleClass="meta"/>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <Label text="Type / for snippets, @ for project files · Tab to accept · Ctrl+Space for suggestions"
+                           styleClass="hint" minWidth="0"/>
+                </HBox>
+            </VBox>
+        </VBox>
+    </StackPane>
+</HBox>

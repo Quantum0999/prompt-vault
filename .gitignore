@@ -1,0 +1,10 @@
+target/
+.idea/
+*.iml
+.DS_Store
+
+# The sample project deliberately contains folders the Context Builder should skip.
+!sample-project/target/
+
+# The packaged apps are too big for git; upload the zips as a GitHub Release instead.
+release/

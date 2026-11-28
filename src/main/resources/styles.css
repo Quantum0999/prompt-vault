@@ -1,0 +1,1615 @@
+/*
+ * Prompt Vault - shared design system.
+ *
+ * Every colour comes from a -pv-* variable defined once for light and once for dark at the
+ * top of this file, so the same rules style both themes.
+ *
+ * Principles: dense but calm. Hairline dividers instead of cards, one accent colour used
+ * only for actions and selection, monospace for anything that is data (counts, dates, paths).
+ *
+ * Scale:  radius 4 / 6 / 8    spacing 4 / 8 / 12 / 16 / 24
+ * Type:   Inter 13px for the interface, JetBrains Mono for data and prompt text.
+ *         The bundled fonts register each weight as its own family, so weights are chosen
+ *         with -fx-font-family ("Inter Medium", "Inter Medium") rather than -fx-font-weight.
+ */
+
+/* ===== Colour tokens ===================================================================
+ * Light colours are the default. The dark theme adds the "dark" style class to the window's
+ * root (and to dialogs), which switches every variable below at once.
+ */
+
+.root, .dialog-pane {
+    -pv-bg:              #FCFCFB;
+    -pv-sidebar:         #F6F5F2;
+    -pv-surface:         #FFFFFF;
+    -pv-surface-alt:     #F9F8F6;
+    -pv-hover:           rgba(26, 26, 24, 0.045);
+    -pv-selected:        #EDECE8;
+    -pv-pill-bg:         #F0EFEB;
+    -pv-segment-bg:      #EFEEEA;
+    -pv-segment-active:  #FFFFFF;
+
+    -pv-text:            #1A1A18;
+    -pv-text-secondary:  #5F5D58;
+    -pv-text-tertiary:   #97948D;
+
+    -pv-border:          #E9E7E2;
+    -pv-border-strong:   #DAD7D0;
+    -pv-input:           #FFFFFF;
+    -pv-scroll-thumb:    rgba(26, 26, 24, 0.16);
+
+    -pv-accent:          #C15F3C;
+    -pv-accent-hover:    #B05333;
+    -pv-accent-pressed:  #9D482B;
+    -pv-accent-soft:     #F6E9E2;
+    -pv-accent-text:     #A84F2F;
+    -pv-on-accent:       #FFFFFF;
+    -pv-focus-ring:      rgba(193, 95, 60, 0.20);
+    -pv-text-selection:  #F1D9CC;
+
+    -pv-danger:          #B4412F;
+    -pv-danger-hover:    #A03826;
+    -pv-danger-soft:     #F8E6E1;
+    -pv-warning:         #8A5A12;
+    -pv-success:         #3F7A4A;
+
+    -pv-add-bg:          #EDF5EA;
+    -pv-add-gutter:      #DDEDD8;
+    -pv-add-text:        #2E5B33;
+    -pv-remove-bg:       #FAEDEA;
+    -pv-remove-gutter:   #F3DAD4;
+    -pv-remove-text:     #93392A;
+
+    -pv-shadow:          rgba(30, 25, 20, 0.12);
+
+    /* Hand JavaFX's built-in (Modena) colours the same palette for anything not styled explicitly. */
+    -fx-base:                      #FCFCFB;
+    -fx-background:                #FCFCFB;
+    -fx-control-inner-background:  #FFFFFF;
+    -fx-accent:                    #C15F3C;
+    -fx-focus-color:               #C15F3C;
+    -fx-faint-focus-color:         rgba(193, 95, 60, 0.16);
+    -fx-selection-bar:             #EDECE8;
+    -fx-selection-bar-non-focused: #EDECE8;
+    -fx-selection-bar-text:        #1A1A18;
+    -fx-text-base-color:           #1A1A18;
+    -fx-text-background-color:     #1A1A18;
+}
+
+.root.dark, .dialog-pane.dark {
+    -pv-bg:              #1C1C1B;
+    -pv-sidebar:         #171716;
+    -pv-surface:         #212120;
+    -pv-surface-alt:     #1E1E1D;
+    -pv-hover:           rgba(255, 255, 250, 0.045);
+    -pv-selected:        #2C2B29;
+    -pv-pill-bg:         #2C2B29;
+    -pv-segment-bg:      #272725;
+    -pv-segment-active:  #383734;
+
+    -pv-text:            #E8E6E1;
+    -pv-text-secondary:  #A19E97;
+    -pv-text-tertiary:   #6E6B65;
+
+    -pv-border:          #2D2C2A;
+    -pv-border-strong:   #3D3B38;
+    -pv-input:           #242423;
+    -pv-scroll-thumb:    rgba(255, 255, 250, 0.16);
+
+    -pv-accent:          #D27550;
+    -pv-accent-hover:    #DC8462;
+    -pv-accent-pressed:  #BF6642;
+    -pv-accent-soft:     #3A2A22;
+    -pv-accent-text:     #E8987A;
+    -pv-on-accent:       #FFFFFF;
+    -pv-focus-ring:      rgba(210, 117, 80, 0.28);
+    -pv-text-selection:  #5A3A2C;
+
+    -pv-danger:          #D9705E;
+    -pv-danger-hover:    #E3806F;
+    -pv-danger-soft:     #37221F;
+    -pv-warning:         #D9A85B;
+    -pv-success:         #8FC197;
+
+    -pv-add-bg:          #1D2A1F;
+    -pv-add-gutter:      #233426;
+    -pv-add-text:        #A3CBA5;
+    -pv-remove-bg:       #33201D;
+    -pv-remove-gutter:   #3D2622;
+    -pv-remove-text:     #EAAA98;
+
+    -pv-shadow:          rgba(0, 0, 0, 0.45);
+
+    -fx-base:                      #212120;
+    -fx-background:                #1C1C1B;
+    -fx-control-inner-background:  #242423;
+    -fx-accent:                    #D27550;
+    -fx-focus-color:               #D27550;
+    -fx-faint-focus-color:         rgba(210, 117, 80, 0.22);
+    -fx-selection-bar:             #2C2B29;
+    -fx-selection-bar-non-focused: #2C2B29;
+    -fx-selection-bar-text:        #E8E6E1;
+    -fx-text-base-color:           #E8E6E1;
+    -fx-text-background-color:     #E8E6E1;
+}
+
+/* ===== Base ============================================================================ */
+
+.root {
+    -fx-font-family: "Inter";
+    -fx-font-size: 13px;
+    -fx-text-fill: -pv-text;
+    -fx-background-color: -pv-bg;
+}
+
+.app-root {
+    -fx-background-color: -pv-bg;
+}
+
+.label {
+    -fx-text-fill: -pv-text;
+}
+
+.icon {
+    -fx-fill: transparent;
+    -fx-stroke: -pv-text-secondary;
+    -fx-stroke-width: 1.6;
+    -fx-stroke-line-cap: round;
+    -fx-stroke-line-join: round;
+}
+
+.hint {
+    -fx-font-size: 12px;
+    -fx-text-fill: -pv-text-tertiary;
+}
+
+.meta {
+    -fx-font-family: "JetBrains Mono";
+    -fx-font-size: 11.5px;
+    -fx-text-fill: -pv-text-tertiary;
+}
+
+.field-label {
+    -fx-font-size: 12px;
+    -fx-text-fill: -pv-text-tertiary;
+}
+
+.warning-text {
+    -fx-font-size: 12px;
+    -fx-text-fill: -pv-warning;
+}
+
+/* ===== Sidebar ========================================================================= */
+
+.sidebar {
+    -fx-background-color: -pv-sidebar;
+    -fx-border-color: transparent -pv-border transparent transparent;
+    -fx-border-width: 0 1 0 0;
+    -fx-pref-width: 216px;
+    -fx-min-width: 216px;
+    -fx-padding: 0 8 8 8;
+    -fx-spacing: 1;
+}
+
+.sidebar-header {
+    -fx-alignment: center-left;
+    -fx-spacing: 9;
+    -fx-min-height: 48px;
+    -fx-pref-height: 48px;
+    -fx-padding: 0 8 0 8;
+}
+
+.brand-mark {
+    -fx-min-width: 26px;
+    -fx-min-height: 26px;
+    -fx-max-width: 26px;
+    -fx-max-height: 26px;
+}
+
+.brand-name {
+    -fx-font-family: "Inter Medium";
+    -fx-font-size: 13.5px;
+    -fx-text-fill: -pv-text;
+}
+
+.sidebar-section {
+    -fx-font-family: "Inter Medium";
+    -fx-font-size: 11.5px;
+    -fx-text-fill: -pv-text-tertiary;
+    -fx-padding: 18 8 5 8;
+}
+
+.toggle-button.nav-item, .button.sidebar-link {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-background-radius: 6;
+    -fx-border-width: 0;
+    -fx-padding: 0 8 0 8;
+    -fx-min-height: 28px;
+    -fx-pref-height: 28px;
+    -fx-alignment: center-left;
+    -fx-content-display: graphic-only;
+    -fx-cursor: hand;
+    -fx-effect: none;
+}
+
+.toggle-button.nav-item:hover, .button.sidebar-link:hover {
+    -fx-background-color: -pv-hover;
+}
+
+.toggle-button.nav-item:selected {
+    -fx-background-color: -pv-selected;
+}
+
+.nav-label {
+    -fx-font-size: 13px;
+    -fx-text-fill: -pv-text-secondary;
+}
+
+.toggle-button.nav-item:hover .nav-label,
+.button.sidebar-link:hover .nav-label,
+.toggle-button.nav-item:selected .nav-label {
+    -fx-text-fill: -pv-text;
+}
+
+.toggle-button.nav-item:selected .nav-label {
+    -fx-font-family: "Inter Medium";
+}
+
+.toggle-button.nav-item:selected .icon {
+    -fx-stroke: -pv-text;
+}
+
+.nav-count {
+    -fx-font-family: "JetBrains Mono";
+    -fx-font-size: 11px;
+    -fx-text-fill: -pv-text-tertiary;
+}
+
+.category-dot {
+    -fx-background-color: -pv-border-strong;
+    -fx-background-radius: 3;
+    -fx-min-width: 6px;
+    -fx-min-height: 6px;
+    -fx-max-width: 6px;
+    -fx-max-height: 6px;
+}
+
+.sidebar-scroll, .sidebar-scroll > .viewport {
+    -fx-background-color: transparent;
+}
+
+.sidebar-empty {
+    -fx-font-size: 12px;
+    -fx-text-fill: -pv-text-tertiary;
+    -fx-padding: 2 8 0 8;
+}
+
+.sidebar-footer {
+    -fx-alignment: center-left;
+    -fx-spacing: 2;
+    -fx-padding: 6 0 0 0;
+    -fx-border-color: -pv-border transparent transparent transparent;
+    -fx-border-width: 1 0 0 0;
+}
+
+/* ===== Confirmation message ========================================================== */
+
+.toast {
+    -fx-background-color: -pv-border-strong, -pv-surface;
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 8, 7;
+    -fx-padding: 8 14 8 12;
+    -fx-spacing: 8;
+    -fx-alignment: center-left;
+    -fx-effect: dropshadow(gaussian, -pv-shadow, 16, 0, 0, 4);
+}
+
+.toast .status-message {
+    -fx-font-size: 12.5px;
+    -fx-text-fill: -pv-text;
+}
+
+.status-message-icon .icon {
+    -fx-stroke: -pv-success;
+    -fx-stroke-width: 2.2;
+}
+
+/* ===== Pane toolbars (the bar at the top of every pane) ================================ */
+
+.pane-toolbar {
+    -fx-alignment: center-left;
+    -fx-spacing: 8;
+    -fx-min-height: 48px;
+    -fx-pref-height: 48px;
+    -fx-max-height: 48px;
+    -fx-padding: 0 12 0 16;
+    -fx-border-color: transparent transparent -pv-border transparent;
+    -fx-border-width: 0 0 1 0;
+}
+
+.toolbar-title {
+    -fx-font-family: "Inter Medium";
+    -fx-font-size: 13.5px;
+    -fx-text-fill: -pv-text;
+}
+
+.toolbar-meta {
+    -fx-font-family: "JetBrains Mono";
+    -fx-font-size: 11.5px;
+    -fx-text-fill: -pv-text-tertiary;
+}
+
+.breadcrumb {
+    -fx-font-size: 13px;
+    -fx-text-fill: -pv-text-tertiary;
+}
+
+.breadcrumb-current {
+    -fx-font-family: "Inter Medium";
+    -fx-font-size: 13px;
+    -fx-text-fill: -pv-text;
+}
+
+.toolbar-divider {
+    -fx-background-color: -pv-border;
+    -fx-min-width: 1px;
+    -fx-max-width: 1px;
+    -fx-min-height: 18px;
+    -fx-max-height: 18px;
+}
+
+.status-chip {
+    -fx-font-size: 11.5px;
+    -fx-text-fill: -pv-text-tertiary;
+    -fx-background-color: -pv-pill-bg;
+    -fx-background-radius: 4;
+    -fx-padding: 2 7 2 7;
+}
+
+.status-chip.status-dirty {
+    -fx-text-fill: -pv-accent-text;
+    -fx-background-color: -pv-accent-soft;
+}
+
+/* ===== Buttons ========================================================================= */
+
+.button, .toggle-button {
+    -fx-font-family: "Inter Medium";
+    -fx-font-size: 12.5px;
+    -fx-text-fill: -pv-text;
+    -fx-background-color: -pv-border-strong, -pv-surface;
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 6, 5;
+    -fx-padding: 0 11 0 11;
+    -fx-min-height: 28px;
+    -fx-pref-height: 28px;
+    -fx-graphic-text-gap: 6;
+    -fx-cursor: hand;
+}
+
+.button:hover, .toggle-button:hover {
+    -fx-background-color: -pv-border-strong, -pv-surface-alt;
+}
+
+.button:pressed, .toggle-button:pressed {
+    -fx-background-color: -pv-border-strong, -pv-selected;
+}
+
+.button:disabled, .toggle-button:disabled {
+    -fx-opacity: 0.4;
+}
+
+.button .icon, .toggle-button .icon {
+    -fx-stroke: -pv-text-secondary;
+}
+
+.button.primary {
+    -fx-background-color: -pv-accent;
+    -fx-background-insets: 0;
+    -fx-background-radius: 6;
+    -fx-text-fill: -pv-on-accent;
+}
+
+.button.primary:hover {
+    -fx-background-color: -pv-accent-hover;
+}
+
+.button.primary:pressed {
+    -fx-background-color: -pv-accent-pressed;
+}
+
+.button.primary .icon {
+    -fx-stroke: -pv-on-accent;
+    -fx-stroke-width: 2;
+}
+
+.button.danger {
+    -fx-background-color: -pv-danger;
+    -fx-background-insets: 0;
+    -fx-background-radius: 6;
+    -fx-text-fill: #FFFFFF;
+}
+
+.button.danger:hover {
+    -fx-background-color: -pv-danger-hover;
+}
+
+.button.secondary-danger {
+    -fx-text-fill: -pv-danger;
+}
+
+.button.ghost, .toggle-button.ghost {
+    -fx-background-color: transparent;
+    -fx-text-fill: -pv-text-secondary;
+}
+
+.button.ghost:hover, .toggle-button.ghost:hover {
+    -fx-background-color: -pv-hover;
+    -fx-text-fill: -pv-text;
+}
+
+.button.link {
+    -fx-background-color: transparent;
+    -fx-text-fill: -pv-accent-text;
+    -fx-padding: 0 4 0 4;
+    -fx-min-height: 0;
+    -fx-pref-height: -1;
+    -fx-font-size: 12px;
+}
+
+.button.link:hover {
+    -fx-underline: true;
+}
+
+.button.icon-button, .toggle-button.icon-button {
+    -fx-background-color: transparent;
+    -fx-background-radius: 6;
+    -fx-padding: 0;
+    -fx-min-width: 28px;
+    -fx-pref-width: 28px;
+    -fx-min-height: 28px;
+    -fx-pref-height: 28px;
+}
+
+.button.icon-button:hover, .toggle-button.icon-button:hover {
+    -fx-background-color: -pv-hover;
+}
+
+.button.icon-button:hover .icon, .toggle-button.icon-button:hover .icon {
+    -fx-stroke: -pv-text;
+}
+
+.button.icon-button.ghost-danger:hover {
+    -fx-background-color: -pv-danger-soft;
+}
+
+.button.icon-button.ghost-danger:hover .icon {
+    -fx-stroke: -pv-danger;
+}
+
+.toggle-button.icon-button:selected {
+    -fx-background-color: transparent;
+}
+
+.star-toggle:selected .icon, .star-filled .icon {
+    -fx-fill: -pv-accent;
+    -fx-stroke: -pv-accent;
+}
+
+.star-filled .icon {
+    -fx-stroke-width: 1.2;
+}
+
+.toggle-button.filter-toggle {
+    -fx-text-fill: -pv-text-secondary;
+    -fx-padding: 0 8 0 8;
+}
+
+.toggle-button.filter-toggle:selected {
+    -fx-background-color: -pv-accent, -pv-accent-soft;
+    -fx-text-fill: -pv-accent-text;
+}
+
+.toggle-button.filter-toggle:selected .icon {
+    -fx-fill: -pv-accent;
+    -fx-stroke: -pv-accent;
+}
+
+/* ===== Segmented control =============================================================== */
+
+.segmented {
+    -fx-background-color: -pv-segment-bg;
+    -fx-background-radius: 7;
+    -fx-padding: 2;
+    -fx-spacing: 2;
+    -fx-alignment: center;
+}
+
+.toggle-button.segment {
+    -fx-background-color: transparent;
+    -fx-background-radius: 5;
+    -fx-text-fill: -pv-text-secondary;
+    -fx-min-height: 24px;
+    -fx-pref-height: 24px;
+    -fx-padding: 0 12 0 12;
+    -fx-font-size: 12px;
+}
+
+.toggle-button.segment:hover {
+    -fx-text-fill: -pv-text;
+}
+
+.toggle-button.segment:selected {
+    -fx-background-color: -pv-border-strong, -pv-segment-active;
+    -fx-background-insets: 0, 0.5;
+    -fx-text-fill: -pv-text;
+}
+
+/* ===== Text input ====================================================================== */
+
+.text-field, .text-area {
+    -fx-font-family: "Inter";
+    -fx-font-size: 13px;
+    -fx-text-fill: -pv-text;
+    -fx-prompt-text-fill: -pv-text-tertiary;
+    -fx-highlight-fill: -pv-text-selection;
+    -fx-highlight-text-fill: -pv-text;
+    -fx-background-color: -pv-border-strong, -pv-input;
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 6, 5;
+    -fx-padding: 0 9 0 9;
+    -fx-min-height: 30px;
+    -fx-pref-height: 30px;
+}
+
+.text-field:focused, .text-area:focused {
+    -fx-background-color: -pv-focus-ring, -pv-accent, -pv-input;
+    -fx-background-insets: -3, 0, 1;
+    -fx-background-radius: 9, 6, 5;
+}
+
+.text-area {
+    -fx-padding: 0;
+    -fx-min-height: 0;
+    -fx-pref-height: -1;
+}
+
+.text-area .content {
+    -fx-background-color: transparent;
+    -fx-padding: 12 14 12 14;
+    -fx-cursor: text;
+}
+
+.text-area .scroll-pane,
+.text-area .scroll-pane > .viewport {
+    -fx-background-color: transparent;
+}
+
+.content-editor {
+    -fx-font-family: "JetBrains Mono";
+    -fx-font-size: 13px;
+}
+
+.content-editor .content {
+    -fx-padding: 14 16 14 16;
+}
+
+.preview-area {
+    -fx-font-size: 12px;
+}
+
+.text-field.title-field,
+.text-field.title-field:focused {
+    -fx-font-family: "Inter Medium";
+    -fx-background-color: transparent;
+    -fx-font-size: 21px;
+    -fx-padding: 0;
+    -fx-min-height: 32px;
+    -fx-pref-height: 32px;
+}
+
+.text-field.description-field,
+.text-field.description-field:focused {
+    -fx-background-color: transparent;
+    -fx-font-size: 13.5px;
+    -fx-text-fill: -pv-text-secondary;
+    -fx-padding: 0;
+    -fx-min-height: 24px;
+    -fx-pref-height: 24px;
+}
+
+.text-field.path-field {
+    -fx-font-family: "JetBrains Mono";
+    -fx-font-size: 12px;
+}
+
+.search-box {
+    -fx-alignment: center-left;
+}
+
+.search-icon {
+    -fx-padding: 0 0 0 9;
+    -fx-max-width: 26px;
+}
+
+.text-field.search-field {
+    -fx-padding: 0 9 0 29;
+}
+
+/* Context menus on text fields (cut, copy, paste) */
+.context-menu {
+    -fx-background-color: -pv-border-strong, -pv-surface;
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 7, 6;
+    -fx-padding: 4;
+    -fx-effect: dropshadow(gaussian, -pv-shadow, 14, 0, 0, 4);
+}
+
+.context-menu .menu-item {
+    -fx-background-radius: 4;
+    -fx-padding: 4 10 4 8;
+}
+
+.context-menu .menu-item .label {
+    -fx-text-fill: -pv-text;
+    -fx-font-size: 12.5px;
+}
+
+.context-menu .menu-item:focused {
+    -fx-background-color: -pv-accent;
+}
+
+.context-menu .menu-item:focused .label {
+    -fx-text-fill: -pv-on-accent;
+}
+
+.context-menu .menu-item:disabled .label {
+    -fx-text-fill: -pv-text-tertiary;
+}
+
+.context-menu .separator .line {
+    -fx-border-color: -pv-border transparent transparent transparent;
+}
+
+/* ===== Combo boxes ===================================================================== */
+
+.combo-box-base {
+    -fx-background-color: -pv-border-strong, -pv-input;
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 6, 5;
+    -fx-padding: 0;
+    -fx-min-height: 30px;
+    -fx-pref-height: 30px;
+    -fx-cursor: hand;
+}
+
+.combo-box-base:hover {
+    -fx-background-color: -pv-border-strong, -pv-surface-alt;
+}
+
+.combo-box-base:focused, .combo-box-base:editable:contains-focus {
+    -fx-background-color: -pv-focus-ring, -pv-accent, -pv-input;
+    -fx-background-insets: -3, 0, 1;
+    -fx-background-radius: 9, 6, 5;
+}
+
+.combo-box .list-cell {
+    -fx-background-color: transparent;
+    -fx-text-fill: -pv-text;
+    -fx-font-size: 12.5px;
+    -fx-padding: 0 4 0 9;
+}
+
+.combo-box-base > .arrow-button {
+    -fx-background-color: transparent;
+    -fx-padding: 0 9 0 4;
+}
+
+.combo-box-base > .arrow-button > .arrow {
+    -fx-background-color: -pv-text-tertiary;
+    -fx-padding: 2 4 2 4;
+    -fx-shape: "M0 0 L4 4 L8 0";
+}
+
+.combo-box-base:editable > .text-field,
+.combo-box-base:editable > .text-field:focused {
+    -fx-background-color: transparent;
+    -fx-padding: 0 4 0 9;
+}
+
+.combo-box-popup > .list-view {
+    -fx-background-color: -pv-border-strong, -pv-surface;
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 7, 6;
+    -fx-padding: 4;
+    -fx-effect: dropshadow(gaussian, -pv-shadow, 16, 0, 0, 5);
+}
+
+.combo-box-popup > .list-view > .virtual-flow > .clipped-container > .sheet > .list-cell {
+    -fx-background-color: transparent;
+    -fx-background-radius: 4;
+    -fx-padding: 5 9 5 9;
+    -fx-text-fill: -pv-text;
+    -fx-font-size: 12.5px;
+}
+
+.combo-box-popup > .list-view > .virtual-flow > .clipped-container > .sheet > .list-cell:hover {
+    -fx-background-color: -pv-hover;
+}
+
+.combo-box-popup > .list-view > .virtual-flow > .clipped-container > .sheet > .list-cell:selected {
+    -fx-background-color: -pv-selected;
+}
+
+/* ===== Lists and trees ================================================================= */
+
+.list-view, .tree-view {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+}
+
+.list-view:focused, .tree-view:focused {
+    -fx-background-color: transparent;
+}
+
+.list-cell, .tree-cell {
+    -fx-background-color: transparent;
+    -fx-text-fill: -pv-text;
+    -fx-padding: 0;
+}
+
+.list-view > .virtual-flow > .corner,
+.tree-view > .virtual-flow > .corner {
+    -fx-background-color: transparent;
+}
+
+.list-empty {
+    -fx-alignment: top-left;
+    -fx-spacing: 4;
+    -fx-padding: 16 18 0 18;
+}
+
+.list-empty-title {
+    -fx-font-family: "Inter Medium";
+    -fx-font-size: 12.5px;
+    -fx-text-fill: -pv-text-secondary;
+}
+
+/* Rows in the prompt list, history picker and version list */
+.prompt-cell, .picker-cell, .version-cell {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0 6 0 6;
+    -fx-background-radius: 6;
+    -fx-padding: 8 16 8 16;
+    -fx-cursor: hand;
+}
+
+.prompt-cell:filled:hover, .picker-cell:filled:hover, .version-cell:filled:hover {
+    -fx-background-color: -pv-hover;
+}
+
+.prompt-cell:filled:selected, .picker-cell:filled:selected, .version-cell:filled:selected {
+    -fx-background-color: -pv-selected;
+}
+
+.prompt-cell:empty, .picker-cell:empty, .version-cell:empty {
+    -fx-cursor: default;
+}
+
+.cell-title {
+    -fx-font-family: "Inter Medium";
+    -fx-font-size: 13px;
+    -fx-text-fill: -pv-text;
+}
+
+.cell-summary {
+    -fx-font-size: 12px;
+    -fx-text-fill: -pv-text-secondary;
+}
+
+.cell-meta {
+    -fx-font-family: "JetBrains Mono";
+    -fx-font-size: 11px;
+    -fx-text-fill: -pv-text-tertiary;
+}
+
+.cell-tag {
+    -fx-font-family: "JetBrains Mono";
+    -fx-font-size: 10.5px;
+    -fx-text-fill: -pv-accent-text;
+}
+
+.cell-top, .cell-meta-row {
+    -fx-alignment: center-left;
+}
+
+/* ===== Check boxes ===================================================================== */
+
+.check-box {
+    -fx-text-fill: -pv-text;
+    -fx-label-padding: 0 0 0 8;
+}
+
+.check-box > .box {
+    -fx-background-color: -pv-border-strong, -pv-input;
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 4, 3;
+    -fx-padding: 2.5;
+}
+
+.check-box:focused > .box {
+    -fx-background-color: -pv-border-strong, -pv-input;
+}
+
+.check-box:selected > .box,
+.check-box:indeterminate > .box {
+    -fx-background-color: -pv-accent;
+    -fx-background-insets: 0;
+    -fx-background-radius: 4;
+}
+
+.check-box > .box > .mark {
+    -fx-background-color: transparent;
+    -fx-padding: 4 4.5 4 4.5;
+    -fx-shape: "M0 5 L3.5 8.5 L10 1.5 L8.6 0.1 L3.5 5.7 L1.4 3.6 Z";
+}
+
+.check-box:selected > .box > .mark {
+    -fx-background-color: -pv-on-accent;
+}
+
+.check-box:indeterminate > .box > .mark {
+    -fx-background-color: -pv-on-accent;
+    /* A centred bar. The two tiny corner specks give the shape the same 10 x 9 bounds as the tick,
+       so the box keeps its size when a folder is only partly selected. */
+    -fx-shape: "M0 0 L0.05 0 L0.05 0.05 Z M1 3.6 H9 V5.4 H1 Z M9.95 8.95 L10 8.95 L10 9 Z";
+    -fx-padding: 4 4.5 4 4.5;
+}
+
+/* ===== Scroll bars ===================================================================== */
+
+.scroll-bar {
+    -fx-background-color: transparent;
+    -fx-padding: 2;
+}
+
+.scroll-bar:vertical {
+    -fx-pref-width: 10px;
+}
+
+.scroll-bar:horizontal {
+    -fx-pref-height: 10px;
+}
+
+.scroll-bar > .thumb {
+    -fx-background-color: -pv-scroll-thumb;
+    -fx-background-radius: 3;
+    -fx-background-insets: 0;
+}
+
+.scroll-bar > .track,
+.scroll-bar > .track-background {
+    -fx-background-color: transparent;
+}
+
+.scroll-bar > .increment-button,
+.scroll-bar > .decrement-button {
+    -fx-background-color: transparent;
+    -fx-padding: 0;
+}
+
+.scroll-bar > .increment-button > .increment-arrow,
+.scroll-bar > .decrement-button > .decrement-arrow {
+    -fx-shape: " ";
+    -fx-padding: 0;
+}
+
+.scroll-pane {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+}
+
+.scroll-pane > .viewport {
+    -fx-background-color: transparent;
+}
+
+.scroll-pane > .corner {
+    -fx-background-color: transparent;
+}
+
+/* ===== Empty states ==================================================================== */
+
+.empty-state {
+    -fx-alignment: center;
+    -fx-spacing: 6;
+    -fx-max-width: 380px;
+    -fx-padding: 24;
+}
+
+.empty-icon .icon {
+    -fx-stroke: -pv-text-tertiary;
+    -fx-stroke-width: 1.4;
+}
+
+.empty-title {
+    -fx-font-family: "Inter Medium";
+    -fx-font-size: 14px;
+    -fx-text-fill: -pv-text;
+    -fx-padding: 8 0 0 0;
+}
+
+.empty-text {
+    -fx-font-size: 12.5px;
+    -fx-text-fill: -pv-text-secondary;
+    -fx-text-alignment: center;
+    -fx-line-spacing: 2;
+}
+
+.empty-actions {
+    -fx-spacing: 8;
+    -fx-alignment: center;
+    -fx-padding: 10 0 0 0;
+}
+
+/* ===== Overview ======================================================================== */
+
+.overview-body {
+    -fx-padding: 28 32 32 32;
+    -fx-spacing: 28;
+    -fx-max-width: 920px;
+}
+
+.section {
+    -fx-spacing: 8;
+}
+
+.section-header {
+    -fx-alignment: center-left;
+    -fx-spacing: 8;
+}
+
+.section-title {
+    -fx-font-family: "Inter Medium";
+    -fx-font-size: 12.5px;
+    -fx-text-fill: -pv-text;
+}
+
+.section-count {
+    -fx-font-family: "JetBrains Mono";
+    -fx-font-size: 11px;
+    -fx-text-fill: -pv-text-tertiary;
+}
+
+.bordered-list {
+    -fx-background-color: -pv-border, -pv-surface;
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 8, 7;
+    -fx-padding: 1;
+}
+
+.action-row, .table-row {
+    -fx-alignment: center-left;
+    -fx-spacing: 12;
+    -fx-padding: 0 14 0 14;
+    -fx-min-height: 40px;
+    -fx-pref-height: 40px;
+    -fx-cursor: hand;
+    -fx-border-color: transparent transparent -pv-border transparent;
+    -fx-border-width: 0 0 1 0;
+}
+
+.action-row:hover, .table-row:hover {
+    -fx-background-color: -pv-hover;
+}
+
+.bordered-list > .last-row {
+    -fx-border-color: transparent;
+}
+
+.action-title {
+    -fx-font-family: "Inter Medium";
+    -fx-font-size: 13px;
+    -fx-text-fill: -pv-text;
+}
+
+.action-text {
+    -fx-font-size: 12.5px;
+    -fx-text-fill: -pv-text-tertiary;
+}
+
+.table-header {
+    -fx-alignment: center-left;
+    -fx-spacing: 12;
+    -fx-padding: 0 14 0 14;
+    -fx-min-height: 30px;
+    -fx-pref-height: 30px;
+    -fx-border-color: transparent transparent -pv-border transparent;
+    -fx-border-width: 0 0 1 0;
+}
+
+.table-header .label {
+    -fx-font-size: 11.5px;
+    -fx-text-fill: -pv-text-tertiary;
+}
+
+.table-cell-title {
+    -fx-font-size: 13px;
+    -fx-text-fill: -pv-text;
+}
+
+.table-cell {
+    -fx-font-family: "JetBrains Mono";
+    -fx-font-size: 11.5px;
+    -fx-text-fill: -pv-text-secondary;
+}
+
+.row-empty {
+    -fx-font-size: 12.5px;
+    -fx-text-fill: -pv-text-tertiary;
+    -fx-padding: 12 14 12 14;
+}
+
+.kbd {
+    -fx-font-family: "JetBrains Mono";
+    -fx-font-size: 11px;
+    -fx-text-fill: -pv-text-tertiary;
+    -fx-background-color: -pv-border, -pv-surface-alt;
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 4, 3;
+    -fx-padding: 1 5 1 5;
+}
+
+/* ===== Prompt Library ================================================================== */
+
+.list-pane {
+    -fx-background-color: -pv-surface-alt;
+    -fx-border-color: transparent -pv-border transparent transparent;
+    -fx-border-width: 0 1 0 0;
+    -fx-pref-width: 300px;
+    -fx-min-width: 270px;
+}
+
+.list-controls {
+    -fx-spacing: 8;
+    -fx-padding: 10 12 8 12;
+}
+
+.filter-row {
+    -fx-spacing: 6;
+    -fx-alignment: center-left;
+}
+
+.editor-pane {
+    -fx-background-color: -pv-bg;
+}
+
+.editor-body {
+    -fx-padding: 22 32 14 32;
+    -fx-spacing: 10;
+}
+
+.props {
+    -fx-hgap: 16;
+    -fx-vgap: 6;
+    -fx-padding: 10 0 12 0;
+    -fx-border-color: transparent transparent -pv-border transparent;
+    -fx-border-width: 0 0 1 0;
+}
+
+.prop-label {
+    -fx-font-size: 12.5px;
+    -fx-text-fill: -pv-text-tertiary;
+    -fx-min-width: 82px;
+}
+
+.prop-value {
+    -fx-font-family: "JetBrains Mono";
+    -fx-font-size: 12px;
+    -fx-text-fill: -pv-text-secondary;
+}
+
+.editor-footer {
+    -fx-alignment: center-left;
+    -fx-spacing: 12;
+    -fx-padding: 2 0 0 0;
+}
+
+/* ===== Version History ================================================================= */
+
+.history-prompts {
+    -fx-pref-width: 260px;
+    -fx-min-width: 240px;
+}
+
+.versions-pane {
+    -fx-background-color: -pv-bg;
+    -fx-border-color: transparent -pv-border transparent transparent;
+    -fx-border-width: 0 1 0 0;
+    -fx-pref-width: 230px;
+    -fx-min-width: 210px;
+}
+
+.versions-pane .list-view {
+    -fx-padding: 6 0 6 0;
+}
+
+.version-badge {
+    -fx-font-family: "JetBrains Mono";
+    -fx-font-size: 11px;
+    -fx-text-fill: -pv-text-secondary;
+    -fx-background-color: -pv-pill-bg;
+    -fx-background-radius: 4;
+    -fx-padding: 1 6 1 6;
+}
+
+.version-badge.version-current {
+    -fx-text-fill: -pv-accent-text;
+    -fx-background-color: -pv-accent-soft;
+}
+
+.version-note {
+    -fx-font-size: 11.5px;
+    -fx-text-fill: -pv-text-tertiary;
+}
+
+.compare-pane {
+    -fx-background-color: -pv-bg;
+}
+
+.version-box {
+    -fx-pref-width: 128px;
+}
+
+.compare-arrow .icon {
+    -fx-stroke: -pv-text-tertiary;
+}
+
+.diff-stat {
+    -fx-font-family: "JetBrains Mono";
+    -fx-font-size: 12px;
+}
+
+.diff-stat-added {
+    -fx-text-fill: -pv-success;
+}
+
+.diff-stat-removed {
+    -fx-text-fill: -pv-danger;
+}
+
+.compare-caption {
+    -fx-padding: 8 16 8 16;
+    -fx-border-color: transparent transparent -pv-border transparent;
+    -fx-border-width: 0 0 1 0;
+}
+
+.diff-list {
+    -fx-background-color: -pv-surface;
+}
+
+.diff-list:focused {
+    -fx-background-color: -pv-surface;
+}
+
+.diff-cell {
+    -fx-background-color: transparent;
+    -fx-padding: 0;
+}
+
+.diff-cell:filled:selected, .diff-cell:filled:hover {
+    -fx-background-color: transparent;
+}
+
+.diff-gutter {
+    -fx-font-family: "JetBrains Mono";
+    -fx-font-size: 11.5px;
+    -fx-text-fill: -pv-text-tertiary;
+    -fx-alignment: top-right;
+    -fx-min-width: 40px;
+    -fx-pref-width: 40px;
+    -fx-max-height: infinity;
+    -fx-padding: 2 8 2 0;
+}
+
+.diff-marker, .diff-text {
+    -fx-font-family: "JetBrains Mono";
+    -fx-font-size: 12.5px;
+    -fx-text-fill: -pv-text-secondary;
+    -fx-padding: 2 0 2 0;
+}
+
+.diff-marker {
+    -fx-min-width: 22px;
+    -fx-alignment: top-center;
+}
+
+.diff-text {
+    -fx-padding: 2 16 2 0;
+}
+
+.diff-cell.diff-added {
+    -fx-background-color: -pv-add-bg;
+}
+
+.diff-cell.diff-added .diff-gutter {
+    -fx-background-color: -pv-add-gutter;
+}
+
+.diff-cell.diff-added .diff-text, .diff-cell.diff-added .diff-marker, .diff-cell.diff-added .diff-gutter {
+    -fx-text-fill: -pv-add-text;
+}
+
+.diff-cell.diff-removed {
+    -fx-background-color: -pv-remove-bg;
+}
+
+.diff-cell.diff-removed .diff-gutter {
+    -fx-background-color: -pv-remove-gutter;
+}
+
+.diff-cell.diff-removed .diff-text, .diff-cell.diff-removed .diff-marker, .diff-cell.diff-removed .diff-gutter {
+    -fx-text-fill: -pv-remove-text;
+}
+
+.compare-footer {
+    -fx-alignment: center-left;
+    -fx-spacing: 12;
+    -fx-padding: 10 16 10 16;
+    -fx-border-color: -pv-border transparent transparent transparent;
+    -fx-border-width: 1 0 0 0;
+}
+
+/* ===== Context Builder ================================================================= */
+
+.files-pane {
+    -fx-background-color: -pv-bg;
+    -fx-min-width: 380px;
+}
+
+.path-bar {
+    -fx-spacing: 8;
+    -fx-alignment: center-left;
+    -fx-padding: 10 16 10 16;
+    -fx-border-color: transparent transparent -pv-border transparent;
+    -fx-border-width: 0 0 1 0;
+}
+
+.tree-toolbar {
+    -fx-alignment: center-left;
+    -fx-spacing: 6;
+    -fx-padding: 6 12 6 16;
+    -fx-min-height: 32px;
+    -fx-border-color: transparent transparent -pv-border transparent;
+    -fx-border-width: 0 0 1 0;
+}
+
+.tree-frame {
+    -fx-background-color: -pv-bg;
+    -fx-padding: 4 6 4 6;
+}
+
+.tree-cell {
+    -fx-padding: 3 8 3 2;
+    -fx-background-radius: 5;
+    -fx-font-size: 13px;
+}
+
+.tree-cell:filled:hover {
+    -fx-background-color: -pv-hover;
+}
+
+.tree-cell:filled:selected,
+.tree-view:focused > .virtual-flow > .clipped-container > .sheet > .tree-cell:filled:selected {
+    -fx-background-color: -pv-selected;
+    -fx-text-fill: -pv-text;
+}
+
+.tree-cell > .tree-disclosure-node {
+    -fx-padding: 6 6 6 8;
+}
+
+.tree-cell > .tree-disclosure-node > .arrow {
+    -fx-background-color: -pv-text-tertiary;
+    -fx-padding: 3 2 3 2;
+}
+
+.tree-cell .icon-box {
+    -fx-translate-x: 2;
+}
+
+.tree-cell .icon-folder .icon, .tree-cell .icon-file .icon {
+    -fx-stroke: -pv-text-tertiary;
+}
+
+.tree-cell .check-box {
+    -fx-padding: 0 4 0 0;
+    -fx-graphic-text-gap: 8;
+}
+
+.tree-cell .file-name {
+    -fx-text-fill: -pv-text;
+    -fx-font-size: 13px;
+}
+
+.tree-cell .file-size {
+    -fx-font-family: "JetBrains Mono";
+    -fx-font-size: 11px;
+    -fx-text-fill: -pv-text-tertiary;
+}
+
+.button.icon-button.row-remove {
+    -fx-min-width: 20px;
+    -fx-min-height: 20px;
+    -fx-pref-width: 20px;
+    -fx-pref-height: 20px;
+    -fx-background-radius: 4;
+}
+
+.button.icon-button.row-remove .icon {
+    -fx-stroke: -pv-text-tertiary;
+    -fx-stroke-width: 2;
+}
+
+.button.icon-button.row-remove:hover {
+    -fx-background-color: -pv-danger-soft;
+}
+
+.button.icon-button.row-remove:hover .icon {
+    -fx-stroke: -pv-danger;
+}
+
+.tree-footer {
+    -fx-alignment: center-left;
+    -fx-spacing: 12;
+    -fx-padding: 8 16 8 16;
+    -fx-border-color: -pv-border transparent transparent transparent;
+    -fx-border-width: 1 0 0 0;
+}
+
+.output-pane {
+    -fx-background-color: -pv-surface-alt;
+    -fx-border-color: transparent transparent transparent -pv-border;
+    -fx-border-width: 0 0 0 1;
+    -fx-pref-width: 400px;
+    -fx-min-width: 400px;
+}
+
+.output-body {
+    -fx-padding: 14 16 12 16;
+    -fx-spacing: 8;
+}
+
+.prompt-picker-row {
+    -fx-spacing: 4;
+    -fx-alignment: center-left;
+}
+
+.output-summary {
+    -fx-padding: 12 16 14 16;
+    -fx-spacing: 10;
+    -fx-border-color: -pv-border transparent transparent transparent;
+    -fx-border-width: 1 0 0 0;
+}
+
+.summary-grid {
+    -fx-hgap: 16;
+    -fx-vgap: 4;
+}
+
+.summary-label {
+    -fx-font-size: 12px;
+    -fx-text-fill: -pv-text-tertiary;
+}
+
+.summary-value {
+    -fx-font-family: "JetBrains Mono";
+    -fx-font-size: 12px;
+    -fx-text-fill: -pv-text;
+}
+
+.summary-actions {
+    -fx-spacing: 8;
+}
+
+.progress-indicator {
+    -fx-progress-color: -pv-text-tertiary;
+}
+
+/* ===== Suggestion popup ================================================================ */
+
+.suggestion-popup {
+    -fx-background-color: -pv-border-strong, -pv-surface;
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 7, 6;
+    -fx-padding: 4;
+    -fx-effect: dropshadow(gaussian, -pv-shadow, 16, 0, 0, 5);
+}
+
+.suggestion-list, .suggestion-list:focused {
+    -fx-background-color: transparent;
+}
+
+.suggestion-cell {
+    -fx-background-color: transparent;
+    -fx-background-radius: 4;
+    -fx-padding: 0 8 0 8;
+}
+
+.suggestion-cell:filled:hover {
+    -fx-background-color: -pv-hover;
+}
+
+.suggestion-cell:filled:selected {
+    -fx-background-color: -pv-accent-soft;
+}
+
+.suggestion-row {
+    -fx-alignment: center-left;
+}
+
+.suggestion-label {
+    -fx-font-family: "JetBrains Mono";
+    -fx-font-size: 12.5px;
+    -fx-text-fill: -pv-text;
+}
+
+.suggestion-cell:filled:selected .suggestion-label {
+    -fx-text-fill: -pv-accent-text;
+}
+
+.suggestion-detail {
+    -fx-font-family: "JetBrains Mono";
+    -fx-font-size: 11px;
+    -fx-text-fill: -pv-text-tertiary;
+}
+
+/* ===== Agent Files ===================================================================== */
+
+.agent-body {
+    -fx-padding: 18 28 14 28;
+    -fx-spacing: 10;
+}
+
+.agents-empty {
+    -fx-max-width: 460px;
+}
+
+.choice-list {
+    -fx-background-color: -pv-border, -pv-surface;
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 7, 6;
+    -fx-padding: 4 1 4 1;
+}
+
+.choice-list .list-cell {
+    -fx-padding: 5 12 5 12;
+    -fx-font-size: 12.5px;
+}
+
+.choice-list .list-cell:filled:hover {
+    -fx-background-color: -pv-hover;
+}
+
+.choice-list .list-cell:filled:selected {
+    -fx-background-color: -pv-selected;
+    -fx-text-fill: -pv-text;
+}
+
+.agent-status-text {
+    -fx-font-size: 12.5px;
+    -fx-text-fill: -pv-text-secondary;
+}
+
+.sync-label {
+    -fx-font-size: 11px;
+}
+
+.sync-ok {
+    -fx-text-fill: -pv-success;
+}
+
+.sync-warn {
+    -fx-text-fill: -pv-accent-text;
+}
+
+.status-chip.status-ok {
+    -fx-text-fill: -pv-success;
+}
+
+/* ===== Settings ======================================================================== */
+
+.settings-body {
+    -fx-padding: 24 32 32 32;
+    -fx-spacing: 6;
+    -fx-max-width: 760px;
+}
+
+.settings-group-title {
+    -fx-font-family: "Inter Medium";
+    -fx-font-size: 12.5px;
+    -fx-text-fill: -pv-text;
+    -fx-padding: 18 0 6 0;
+}
+
+.settings-group {
+    -fx-background-color: -pv-border, -pv-surface;
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 8, 7;
+}
+
+.settings-row {
+    -fx-alignment: center-left;
+    -fx-spacing: 24;
+    -fx-padding: 12 14 12 14;
+}
+
+.settings-text {
+    -fx-spacing: 3;
+}
+
+.settings-title {
+    -fx-font-family: "Inter Medium";
+    -fx-font-size: 13px;
+    -fx-text-fill: -pv-text;
+}
+
+.settings-description {
+    -fx-font-size: 12px;
+    -fx-text-fill: -pv-text-tertiary;
+}
+
+.settings-text > .path-field {
+    -fx-translate-y: 4;
+}
+
+.settings-divider {
+    -fx-background-color: -pv-border;
+    -fx-min-height: 1px;
+    -fx-max-height: 1px;
+}
+
+/* ===== Tooltips and dialogs ============================================================ */
+
+.tooltip {
+    -fx-background-color: -pv-text;
+    -fx-background-radius: 5;
+    -fx-text-fill: -pv-bg;
+    -fx-font-size: 11.5px;
+    -fx-padding: 4 8 4 8;
+    -fx-show-delay: 450ms;
+    -fx-effect: none;
+}
+
+.dialog-pane {
+    -fx-background-color: -pv-surface;
+    -fx-padding: 0;
+    -fx-font-family: "Inter";
+    -fx-font-size: 13px;
+}
+
+.dialog-pane > .content {
+    -fx-padding: 20 22 6 22;
+}
+
+.dialog-pane > .button-bar > .container {
+    -fx-padding: 12 18 16 18;
+}
+
+.dialog-pane .button {
+    -fx-min-width: 80px;
+}
+
+.dialog-title {
+    -fx-font-family: "Inter Medium";
+    -fx-font-size: 14.5px;
+    -fx-text-fill: -pv-text;
+}
+
+.dialog-message {
+    -fx-font-size: 12.5px;
+    -fx-text-fill: -pv-text-secondary;
+    -fx-line-spacing: 2;
+}

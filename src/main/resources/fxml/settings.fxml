@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.control.ToggleButton?>
+<?import javafx.scene.control.ToggleGroup?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.promptvault.controller.SettingsController">
+
+    <fx:define>
+        <ToggleGroup fx:id="themeGroup"/>
+    </fx:define>
+
+    <HBox styleClass="pane-toolbar">
+        <Label text="Settings" styleClass="toolbar-title"/>
+    </HBox>
+
+    <ScrollPane fitToWidth="true" VBox.vgrow="ALWAYS">
+        <VBox styleClass="settings-body">
+
+            <Label text="Appearance" styleClass="settings-group-title"/>
+            <VBox styleClass="settings-group">
+                <HBox styleClass="settings-row">
+                    <VBox styleClass="settings-text" HBox.hgrow="ALWAYS">
+                        <Label text="Theme" styleClass="settings-title"/>
+                        <Label text="Applies immediately and is remembered next time." styleClass="settings-description"
+                               wrapText="true"/>
+                    </VBox>
+                    <HBox styleClass="segmented">
+                        <ToggleButton fx:id="settingsLight" text="Light" toggleGroup="$themeGroup" styleClass="segment"
+                                      onAction="#useLight"/>
+                        <ToggleButton fx:id="settingsDark" text="Dark" toggleGroup="$themeGroup" styleClass="segment"
+                                      onAction="#useDark"/>
+                    </HBox>
+                </HBox>
+            </VBox>
+
+            <Label text="Library" styleClass="settings-group-title"/>
+            <VBox styleClass="settings-group">
+                <HBox styleClass="settings-row">
+                    <VBox styleClass="settings-text" HBox.hgrow="ALWAYS">
+                        <Label text="Example prompts" styleClass="settings-title"/>
+                        <Label fx:id="examplesDescription" styleClass="settings-description" wrapText="true"/>
+                    </VBox>
+                    <Button fx:id="examplesButton" minWidth="-Infinity" onAction="#toggleExamples"/>
+                </HBox>
+            </VBox>
+
+            <Label text="Data" styleClass="settings-group-title"/>
+            <VBox styleClass="settings-group">
+                <HBox styleClass="settings-row">
+                    <VBox styleClass="settings-text" HBox.hgrow="ALWAYS">
+                        <Label text="Database" styleClass="settings-title"/>
+                        <Label text="One SQLite file. Copy it to back up or move your vault." styleClass="settings-description"
+                               wrapText="true"/>
+                        <TextField fx:id="databasePathField" editable="false" styleClass="path-field"/>
+                    </VBox>
+                    <Button fx:id="copyPathButton" text="Copy path" minWidth="-Infinity" onAction="#copyPath"/>
+                </HBox>
+                <Region styleClass="settings-divider"/>
+                <HBox styleClass="settings-row">
+                    <VBox styleClass="settings-text" HBox.hgrow="ALWAYS">
+                        <Label text="Storage" styleClass="settings-title"/>
+                        <Label fx:id="storageLabel" styleClass="settings-description" wrapText="true"/>
+                    </VBox>
+                </HBox>
+                <Region styleClass="settings-divider"/>
+                <HBox styleClass="settings-row">
+                    <VBox styleClass="settings-text" HBox.hgrow="ALWAYS">
+                        <Label text="Privacy" styleClass="settings-title"/>
+                        <Label text="Everything stays on this computer. No account, no network requests, no telemetry."
+                               styleClass="settings-description" wrapText="true"/>
+                    </VBox>
+                </HBox>
+            </VBox>
+
+            <Label text="About" styleClass="settings-group-title"/>
+            <VBox styleClass="settings-group">
+                <HBox styleClass="settings-row">
+                    <VBox styleClass="settings-text" HBox.hgrow="ALWAYS">
+                        <Label text="Prompt Vault 1.0.0" styleClass="settings-title"/>
+                        <Label fx:id="aboutLabel" styleClass="settings-description" wrapText="true"/>
+                    </VBox>
+                </HBox>
+            </VBox>
+        </VBox>
+    </ScrollPane>
+</VBox>

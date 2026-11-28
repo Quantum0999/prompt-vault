@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.promptvault.controller.DashboardController">
+
+    <HBox styleClass="pane-toolbar">
+        <Label text="Overview" styleClass="toolbar-title"/>
+        <Label fx:id="summaryLabel" styleClass="toolbar-meta"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Button fx:id="newPromptButton" text="New prompt" styleClass="primary" onAction="#createPrompt"/>
+    </HBox>
+
+    <ScrollPane fitToWidth="true" VBox.vgrow="ALWAYS">
+        <VBox styleClass="overview-body">
+            <VBox styleClass="section">
+                <Label text="Quick actions" styleClass="section-title"/>
+                <VBox fx:id="actionList" styleClass="bordered-list"/>
+            </VBox>
+
+            <VBox styleClass="section">
+                <HBox styleClass="section-header">
+                    <Label text="Recently edited" styleClass="section-title"/>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <Button text="Open library" styleClass="link" onAction="#openLibrary"/>
+                </HBox>
+                <VBox fx:id="recentTable" styleClass="bordered-list"/>
+            </VBox>
+
+            <VBox fx:id="starredSection" styleClass="section">
+                <HBox styleClass="section-header">
+                    <Label text="Starred" styleClass="section-title"/>
+                    <Label fx:id="starredCount" styleClass="section-count"/>
+                </HBox>
+                <VBox fx:id="starredTable" styleClass="bordered-list"/>
+            </VBox>
+        </VBox>
+    </ScrollPane>
+</VBox>

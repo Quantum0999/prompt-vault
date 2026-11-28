@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ListView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+
+<HBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.promptvault.controller.VersionController">
+
+    <!-- Column 1: choose a prompt -->
+    <VBox styleClass="list-pane, history-prompts">
+        <HBox styleClass="pane-toolbar">
+            <Label text="History" styleClass="toolbar-title"/>
+        </HBox>
+        <VBox styleClass="list-controls">
+            <StackPane styleClass="search-box">
+                <TextField fx:id="searchField" promptText="Find a prompt" styleClass="search-field"/>
+                <StackPane fx:id="searchIcon" styleClass="search-icon" StackPane.alignment="CENTER_LEFT" mouseTransparent="true"/>
+            </StackPane>
+        </VBox>
+        <StackPane VBox.vgrow="ALWAYS">
+            <ListView fx:id="promptPicker"/>
+            <VBox fx:id="pickerEmpty" styleClass="list-empty" mouseTransparent="true">
+                <Label fx:id="pickerEmptyTitle" styleClass="list-empty-title"/>
+                <Label fx:id="pickerEmptyText" styleClass="hint" wrapText="true"/>
+            </VBox>
+        </StackPane>
+    </VBox>
+
+    <!-- Column 2: the prompt's versions -->
+    <VBox styleClass="versions-pane">
+        <HBox styleClass="pane-toolbar">
+            <Label fx:id="promptTitle" text="Versions" styleClass="toolbar-title" minWidth="0"/>
+            <Label fx:id="versionCountLabel" styleClass="toolbar-meta" minWidth="-Infinity"/>
+        </HBox>
+        <ListView fx:id="timeline" VBox.vgrow="ALWAYS"/>
+    </VBox>
+
+    <!-- Column 3: comparison and restore -->
+    <StackPane styleClass="compare-pane" HBox.hgrow="ALWAYS">
+        <VBox fx:id="compareEmpty" styleClass="empty-state">
+            <StackPane fx:id="compareEmptyIcon" styleClass="empty-icon"/>
+            <Label fx:id="compareEmptyTitle" styleClass="empty-title"/>
+            <Label fx:id="compareEmptyText" styleClass="empty-text" wrapText="true"/>
+            <HBox styleClass="empty-actions">
+                <Button fx:id="editPromptButton" text="Open in library" onAction="#openInLibrary"
+                        visible="false" managed="false"/>
+            </HBox>
+        </VBox>
+
+        <VBox fx:id="compareView" visible="false">
+            <HBox styleClass="pane-toolbar">
+                <ComboBox fx:id="baseBox" styleClass="version-box"/>
+                <StackPane fx:id="arrowIcon" styleClass="compare-arrow"/>
+                <ComboBox fx:id="targetBox" styleClass="version-box"/>
+                <Region minWidth="6"/>
+                <Label fx:id="addedLabel" styleClass="diff-stat, diff-stat-added" minWidth="-Infinity"/>
+                <Label fx:id="removedLabel" styleClass="diff-stat, diff-stat-removed" minWidth="-Infinity"/>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Button fx:id="restoreButton" styleClass="primary" minWidth="-Infinity" onAction="#restoreVersion"/>
+            </HBox>
+            <Label fx:id="compareCaption" styleClass="hint, compare-caption" maxWidth="Infinity" wrapText="true"/>
+
+            <StackPane VBox.vgrow="ALWAYS">
+                <ListView fx:id="diffList" styleClass="diff-list"/>
+                <Label fx:id="identicalLabel" text="These two versions are identical." styleClass="hint"
+                       visible="false" mouseTransparent="true"/>
+            </StackPane>
+
+            <HBox styleClass="compare-footer">
+                <Label fx:id="restoreHint" styleClass="hint" wrapText="true"/>
+            </HBox>
+        </VBox>
+    </StackPane>
+</HBox>

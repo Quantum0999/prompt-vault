@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.ToggleButton?>
+<?import javafx.scene.control.ToggleGroup?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+
+<StackPane fx:id="rootPane" styleClass="app-root"
+           xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+           fx:controller="com.promptvault.controller.MainController">
+
+    <fx:define>
+        <ToggleGroup fx:id="navGroup"/>
+    </fx:define>
+
+    <BorderPane>
+        <left>
+            <VBox styleClass="sidebar">
+                <HBox styleClass="sidebar-header">
+                    <StackPane fx:id="brandMark" styleClass="brand-mark"/>
+                    <Label text="Prompt Vault" styleClass="brand-name"/>
+                </HBox>
+
+                <ToggleButton fx:id="navOverview" styleClass="nav-item" maxWidth="Infinity"
+                              toggleGroup="$navGroup" onAction="#showOverview"/>
+                <ToggleButton fx:id="navLibrary" styleClass="nav-item" maxWidth="Infinity"
+                              toggleGroup="$navGroup" onAction="#showLibrary"/>
+                <ToggleButton fx:id="navHistory" styleClass="nav-item" maxWidth="Infinity"
+                              toggleGroup="$navGroup" onAction="#showHistory"/>
+                <ToggleButton fx:id="navContext" styleClass="nav-item" maxWidth="Infinity"
+                              toggleGroup="$navGroup" onAction="#showContext"/>
+                <ToggleButton fx:id="navAgents" styleClass="nav-item" maxWidth="Infinity"
+                              toggleGroup="$navGroup" onAction="#showAgents"/>
+
+                <Label text="Categories" styleClass="sidebar-section"/>
+                <ScrollPane fitToWidth="true" hbarPolicy="NEVER" styleClass="sidebar-scroll" VBox.vgrow="ALWAYS">
+                    <VBox fx:id="categoryList" spacing="1"/>
+                </ScrollPane>
+
+                <HBox styleClass="sidebar-footer">
+                    <ToggleButton fx:id="navSettings" styleClass="nav-item" maxWidth="Infinity" HBox.hgrow="ALWAYS"
+                                  toggleGroup="$navGroup" onAction="#showSettings"/>
+                    <Button fx:id="themeButton" styleClass="icon-button" onAction="#toggleTheme"/>
+                </HBox>
+            </VBox>
+        </left>
+
+        <center>
+            <StackPane fx:id="contentArea" styleClass="content-area"/>
+        </center>
+
+    </BorderPane>
+
+    <!-- A short confirmation ("Prompt saved") that fades in at the bottom and disappears on its own -->
+    <HBox fx:id="statusMessageBox" styleClass="toast" StackPane.alignment="BOTTOM_CENTER"
+          maxWidth="-Infinity" maxHeight="-Infinity" mouseTransparent="true" visible="false">
+        <StackPane fx:id="statusIcon" styleClass="status-message-icon"/>
+        <Label fx:id="statusMessage" styleClass="status-message"/>
+    </HBox>
+</StackPane>

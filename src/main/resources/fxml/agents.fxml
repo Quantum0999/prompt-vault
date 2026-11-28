@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ListView?>
+<?import javafx.scene.control.TextArea?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+
+<HBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.promptvault.controller.AgentController">
+
+    <!-- Left: installed instruction files -->
+    <VBox styleClass="list-pane">
+        <HBox styleClass="pane-toolbar">
+            <Label text="Agent Files" styleClass="toolbar-title"/>
+            <Label fx:id="countLabel" styleClass="toolbar-meta"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Button fx:id="newButton" styleClass="icon-button" onAction="#startInstall"/>
+        </HBox>
+        <StackPane VBox.vgrow="ALWAYS">
+            <ListView fx:id="installList"/>
+            <VBox fx:id="listEmpty" styleClass="list-empty" mouseTransparent="true">
+                <Label text="Nothing installed yet" styleClass="list-empty-title"/>
+                <Label text="Install prompts into a project's CLAUDE.md, .cursorrules, Copilot or AGENTS.md file."
+                       styleClass="hint" wrapText="true"/>
+            </VBox>
+        </StackPane>
+    </VBox>
+
+    <!-- Right: empty state, install form or details -->
+    <StackPane styleClass="editor-pane" HBox.hgrow="ALWAYS">
+
+        <VBox fx:id="emptyState" styleClass="empty-state, agents-empty">
+            <StackPane fx:id="emptyIcon" styleClass="empty-icon"/>
+            <Label text="One source of truth for agent instructions" styleClass="empty-title"/>
+            <Label text="Claude Code, Cursor, Copilot and Codex each read an instructions file from your project. Install prompts from your library into those files and Prompt Vault tells you when the file or the prompts change. No accounts or API keys: it only writes files on this computer."
+                   styleClass="empty-text" wrapText="true"/>
+            <HBox styleClass="empty-actions">
+                <Button text="Install to a project" styleClass="primary" onAction="#startInstall"/>
+            </HBox>
+        </VBox>
+
+        <VBox fx:id="form" visible="false">
+            <HBox styleClass="pane-toolbar">
+                <Label fx:id="formTitle" text="Install prompts" styleClass="toolbar-title"/>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Button text="Cancel" styleClass="ghost" onAction="#cancelForm"/>
+                <Button fx:id="installButton" text="Install" styleClass="primary" minWidth="-Infinity" onAction="#install"/>
+            </HBox>
+            <VBox styleClass="agent-body" VBox.vgrow="ALWAYS">
+                <GridPane styleClass="props">
+                    <columnConstraints>
+                        <ColumnConstraints minWidth="82"/>
+                        <ColumnConstraints hgrow="ALWAYS"/>
+                    </columnConstraints>
+                    <Label text="Project" styleClass="prop-label" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+                    <HBox spacing="6" GridPane.rowIndex="0" GridPane.columnIndex="1">
+                        <TextField fx:id="pathField" promptText="Project folder" styleClass="path-field" HBox.hgrow="ALWAYS"/>
+                        <Button fx:id="chooseButton" text="Open folder" minWidth="-Infinity" onAction="#chooseFolder"/>
+                        <Button fx:id="sampleButton" text="Sample project" minWidth="-Infinity" onAction="#useSampleProject"/>
+                    </HBox>
+                    <Label text="Tool" styleClass="prop-label" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+                    <ComboBox fx:id="targetBox" prefWidth="320" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+                    <Label text="Writes to" styleClass="prop-label" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
+                    <VBox spacing="3" GridPane.rowIndex="2" GridPane.columnIndex="1">
+                        <Label fx:id="targetPathLabel" styleClass="prop-value" wrapText="true"/>
+                        <Label fx:id="replaceWarning" styleClass="warning-text" wrapText="true" visible="false" managed="false"/>
+                    </VBox>
+                </GridPane>
+
+                <HBox styleClass="section-header">
+                    <Label text="Prompts" styleClass="section-title"/>
+                    <Label fx:id="selectedCountLabel" styleClass="section-count"/>
+                </HBox>
+                <ListView fx:id="promptChoices" styleClass="choice-list" prefHeight="190" minHeight="120"/>
+
+                <Label text="Preview" styleClass="section-title"/>
+                <TextArea fx:id="previewArea" editable="false" wrapText="true" styleClass="content-editor, preview-area"
+                          VBox.vgrow="ALWAYS"/>
+            </VBox>
+        </VBox>
+
+        <VBox fx:id="detail" visible="false">
+            <HBox styleClass="pane-toolbar">
+                <Label fx:id="detailProject" styleClass="breadcrumb" minWidth="-Infinity"/>
+                <Label text="/" styleClass="breadcrumb" minWidth="-Infinity"/>
+                <Label fx:id="detailFile" styleClass="breadcrumb-current" minWidth="0"/>
+                <Label fx:id="statusChip" styleClass="status-chip" minWidth="-Infinity"/>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Button fx:id="refreshButton" styleClass="icon-button" onAction="#checkAgain"/>
+                <Button fx:id="editButton" text="Edit prompts" minWidth="-Infinity" onAction="#editPrompts"/>
+                <Button fx:id="stopButton" text="Stop syncing" styleClass="ghost" minWidth="-Infinity" onAction="#stopSyncing"/>
+                <Button fx:id="primaryButton" styleClass="primary" minWidth="-Infinity" onAction="#runPrimaryAction"/>
+            </HBox>
+            <VBox styleClass="agent-body">
+                <GridPane styleClass="props">
+                    <columnConstraints>
+                        <ColumnConstraints minWidth="96"/>
+                        <ColumnConstraints hgrow="ALWAYS"/>
+                    </columnConstraints>
+                    <Label text="File" styleClass="prop-label" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+                    <Label fx:id="filePathLabel" styleClass="prop-value" wrapText="true" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+                    <Label text="Tool" styleClass="prop-label" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+                    <Label fx:id="toolLabel" styleClass="prop-value" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+                    <Label text="Prompts" styleClass="prop-label" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
+                    <Label fx:id="promptsLabel" styleClass="prop-value" wrapText="true" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+                    <Label text="Last written" styleClass="prop-label" GridPane.rowIndex="3" GridPane.columnIndex="0"/>
+                    <Label fx:id="writtenLabel" styleClass="prop-value" GridPane.rowIndex="3" GridPane.columnIndex="1"/>
+                </GridPane>
+                <Label fx:id="statusExplanation" styleClass="agent-status-text" wrapText="true"/>
+            </VBox>
+            <Label fx:id="diffCaption" styleClass="hint, compare-caption" maxWidth="Infinity" wrapText="true"/>
+            <ListView fx:id="diffList" styleClass="diff-list" VBox.vgrow="ALWAYS"/>
+        </VBox>
+    </StackPane>
+</HBox>
