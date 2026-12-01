@@ -132,7 +132,7 @@ While you type in the big box, a small list can pop up with suggestions. Nothing
 | `/` then a word, like `/rules` | A ready-made block of text |
 | `@` then a name, like `@Stud` | A file name from the project open in the Context Builder |
 
-- Press **Tab** or **Enter** to use the suggestion.
+- Press **Tab** to use the suggestion. After choosing one with the arrow keys, **Enter** works too; otherwise **Enter** just starts a new line.
 - Press the **↑** and **↓** arrows to choose a different one.
 - Press **Esc** to close the list, or **Ctrl + Space** to open it yourself.
 - Ready-made blocks: `/rules`, `/steps`, `/format`, `/done`, `/tests`, `/review`, `/context`, `/constraints`.
@@ -199,7 +199,7 @@ Some files are never useful to the AI, or should never be shared, so the app lea
 | Folders like `.git`, `target`, `node_modules`, `.idea` | Tool and build files, not your code |
 | Pictures, videos, zip files and other non-text files | The AI can't read them as text |
 | Very big files (over 512 KB) | They would use up too many tokens |
-| `.env` files | They can hold secret passwords |
+| `.env` files, `.pem` keys and SSH keys | They can hold secret passwords and keys |
 | Files Prompt Vault exported before | So an export never ends up inside the next one |
 
 ---
@@ -232,7 +232,7 @@ AI coding helpers read a special file in your project before they start work. Pr
 | You see | It means | What to do |
 |---|---|---|
 | **In sync** | Everything matches. | Nothing. |
-| **Edited in project** | Someone changed the file by hand. | **Overwrite with vault version** to put your prompts back, or **Stop syncing** to keep their changes. |
+| **Edited in project** | Someone changed the file by hand. | **Overwrite file** to put your prompts back, or **Stop syncing** to keep their changes. |
 | **Prompts changed** | You changed one of those prompts in the Library. | Click **Update file**. |
 | **File missing** | The file was deleted. | Click **Recreate file**. |
 
@@ -240,7 +240,7 @@ AI coding helpers read a special file in your project before they start work. Pr
 - **Edit prompts** lets you choose different prompts for this file.
 - **Stop syncing** makes Prompt Vault stop watching the file. The file stays in your project.
 
-> **Safety copy.** If Prompt Vault ever has to replace text you wrote yourself, it first saves a copy with `.bak` on the end, like `CLAUDE.md.bak`. Nothing is lost.
+> **Safety copy.** If Prompt Vault ever has to replace text you wrote yourself, it first saves a copy with `.bak` on the end, like `CLAUDE.md.bak`. An older backup is never replaced: the next one is called `CLAUDE.md.2.bak`. Nothing is lost.
 
 ---
 

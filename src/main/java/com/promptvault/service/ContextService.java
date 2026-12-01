@@ -35,8 +35,11 @@ public class ContextService {
             "node_modules", ".idea", ".vscode", ".gradle", ".mvn", "__pycache__",
             ".venv", "venv", ".next", ".cache", "coverage");
 
-    /** .env files often hold passwords and API keys, so they are never included. */
-    private static final Set<String> EXCLUDED_FILES = Set.of(".DS_Store", "Thumbs.db", ".env");
+    private static final Set<String> EXCLUDED_FILES = Set.of(".DS_Store", "Thumbs.db");
+
+    /** Files that usually hold passwords, API keys or private keys are never included. */
+    private static final Set<String> SECRET_FILES = Set.of(".env", "id_rsa", "id_dsa", "id_ecdsa", "id_ed25519");
+    private static final Set<String> SECRET_EXTENSIONS = Set.of("pem", "pfx");
 
     private static final Set<String> BINARY_EXTENSIONS = Set.of(
             "class", "jar", "war", "ear", "o", "obj", "so", "dll", "dylib", "exe", "bin", "dat",
@@ -152,7 +155,8 @@ public class ContextService {
                 if (child != null && !child.children().isEmpty()) {
                     children.add(child);
                 }
-            } else if (Files.isRegularFile(entry, LinkOption.NOFOLLOW_LINKS) && !EXCLUDED_FILES.contains(name)) {
+            } else if (Files.isRegularFile(entry, LinkOption.NOFOLLOW_LINKS) && !EXCLUDED_FILES.contains(name)
+                    && !isSecretFile(entry)) {
                 FileNode file = scanFile(entry, result);
                 if (file != null) {
                     children.add(file);
@@ -184,6 +188,12 @@ public class ContextService {
         return null;
     }
 
+    /** .env, .env.local, .env.production, SSH private keys and certificate key files. */
+    private boolean isSecretFile(Path file) {
+        String name = file.getFileName().toString();
+        return SECRET_FILES.contains(name) || name.startsWith(".env.") || SECRET_EXTENSIONS.contains(extensionOf(file));
+    }
+
     /** A file is binary if its extension says so, or if its first bytes contain a zero byte. */
     private boolean isBinaryFile(Path file) {
         if (BINARY_EXTENSIONS.contains(extensionOf(file))) {
@@ -211,7 +221,7 @@ public class ContextService {
         }
         try (InputStream input = Files.newInputStream(file)) {
             String start = new String(input.readNBytes(40), StandardCharsets.UTF_8);
-            return start.startsWith(EXPORT_HEADING + "\n\n> Project:");
+            return start.replace("\r\n", "\n").startsWith(EXPORT_HEADING + "\n\n> Project:");
         } catch (IOException e) {
             return false;
         }
@@ -277,8 +287,8 @@ public class ContextService {
         }
     }
 
-    /** Reads UTF-8 text, falling back to Latin-1 for older files with other encodings. */
-    private String readText(Path file) throws IOException {
+    /** Reads UTF-8 text, falling back to Latin-1 for older files with other encodings. Also used for agent files. */
+    static String readText(Path file) throws IOException {
         try {
             return Files.readString(file, StandardCharsets.UTF_8);
         } catch (CharacterCodingException e) {

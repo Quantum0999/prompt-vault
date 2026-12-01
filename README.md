@@ -33,7 +33,7 @@ The apps are not signed with a paid certificate, which is why macOS and Windows 
   - words already used in your prompts, most-used first, after three letters or with `Ctrl+Space`
   - `/` snippets such as `/rules`, `/steps`, `/format`, `/done`, `/tests` that insert a ready-made block
   - `@` file names from the project open in the Context Builder (`@src/Main.java`)
-  - `Tab` or `Enter` accepts, arrow keys choose, `Esc` closes
+  - `Tab` accepts, arrow keys choose (then `Enter` also accepts), `Esc` closes; otherwise `Enter` starts a new line as usual
 
 **Version History**
 - Saving a change to a prompt's content automatically keeps the previous text as a numbered version
@@ -54,7 +54,7 @@ The apps are not signed with a paid certificate, which is why macOS and Windows 
 **Agent Files**
 - Install prompts from your library into the instruction file each assistant reads from a project: Claude Code (`CLAUDE.md`), Cursor (`.cursorrules`), GitHub Copilot (`.github/copilot-instructions.md`) or Codex (`AGENTS.md`)
 - Prompt Vault remembers exactly what it wrote, so it can tell you when the file was **edited in the project**, when the **prompts changed** in your library, or when the file is **missing**, and shows a line-by-line diff
-- One click to update or overwrite the file. Any text that would be lost is first saved as a `.bak` copy
+- One click to update or overwrite the file. Any text that would be lost is first saved as a `.bak` copy, and an earlier backup is never overwritten
 - No accounts, API keys or network: it only reads and writes files on your computer
 
 **Design**
@@ -74,7 +74,7 @@ It contains ordinary source files to export, plus three things that are meant to
 1. Open **Agent Files** (`Cmd/Ctrl + 5`) and click **Install to a project**.
 2. Choose a project folder (for example any empty test folder), pick a tool, tick a few prompts and check the preview.
 3. Click **Install**. The file appears in the project and shows **In sync**.
-4. Edit that file in any text editor and click the refresh button: it shows **Edited in project** with a diff of your edits, and offers **Overwrite with vault version** (your edits are kept as a `.bak` file) or **Stop syncing**.
+4. Edit that file in any text editor and click the refresh button: it shows **Edited in project** with a diff of your edits, and offers **Overwrite file** (your edits are kept as a `.bak` file) or **Stop syncing**.
 5. Change one of those prompts in the library and the file shows **Prompts changed**, with **Update file**.
 
 ![Agent file drift](docs/screenshots/agents-drift.png)
@@ -228,9 +228,9 @@ The exact path is shown in **Settings → Database**. To use a different file (f
 mvn test
 ```
 
-There are 48 JUnit tests in two test classes:
+There are 54 JUnit tests in two test classes:
 - **PromptServiceTest:** the library (creating, validating, searching, updating and deleting prompts), version history (saving, comparing, restoring) and suggestions (word ranking, snippets, `@` files, trigger rules)
-- **FileServicesTest:** the Context Builder (folder scanning and exclusions, earlier exports, Markdown generation, token estimate, export) and Agent Files (installing, every drift state, `.bak` backups, stop-syncing)
+- **FileServicesTest:** the Context Builder (folder scanning and exclusions, secret files, earlier exports, Markdown generation, token estimate, export) and Agent Files (installing, every drift state, `.bak` backups that never overwrite each other, stop-syncing)
 
 ## Project structure
 

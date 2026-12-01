@@ -82,9 +82,9 @@
                     <columnConstraints>
                         <ColumnConstraints minWidth="82"/>
                         <ColumnConstraints prefWidth="280" maxWidth="340" hgrow="SOMETIMES"/>
-                        <ColumnConstraints minWidth="40"/>
+                        <ColumnConstraints minWidth="16"/>
                         <ColumnConstraints minWidth="82"/>
-                        <ColumnConstraints hgrow="ALWAYS"/>
+                        <ColumnConstraints minWidth="-Infinity" hgrow="ALWAYS"/>
                     </columnConstraints>
 
                     <Label text="Category" styleClass="prop-label" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
@@ -106,7 +106,7 @@
                           promptText="Write the instructions you want to give your AI assistant…"/>
 
                 <HBox styleClass="editor-footer">
-                    <Label fx:id="contentStats" styleClass="meta"/>
+                    <Label fx:id="contentStats" styleClass="meta" minWidth="-Infinity"/>
                     <Region HBox.hgrow="ALWAYS"/>
                     <Label text="Type / for snippets, @ for project files · Tab to accept · Ctrl+Space for suggestions"
                            styleClass="hint" minWidth="0"/>

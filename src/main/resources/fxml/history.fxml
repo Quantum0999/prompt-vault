@@ -62,8 +62,6 @@
                 <Region minWidth="6"/>
                 <Label fx:id="addedLabel" styleClass="diff-stat, diff-stat-added" minWidth="-Infinity"/>
                 <Label fx:id="removedLabel" styleClass="diff-stat, diff-stat-removed" minWidth="-Infinity"/>
-                <Region HBox.hgrow="ALWAYS"/>
-                <Button fx:id="restoreButton" styleClass="primary" minWidth="-Infinity" onAction="#restoreVersion"/>
             </HBox>
             <Label fx:id="compareCaption" styleClass="hint, compare-caption" maxWidth="Infinity" wrapText="true"/>
 
@@ -74,7 +72,8 @@
             </StackPane>
 
             <HBox styleClass="compare-footer">
-                <Label fx:id="restoreHint" styleClass="hint" wrapText="true"/>
+                <Label fx:id="restoreHint" styleClass="hint" wrapText="true" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
+                <Button fx:id="restoreButton" styleClass="primary" minWidth="-Infinity" onAction="#restoreVersion"/>
             </HBox>
         </VBox>
     </StackPane>

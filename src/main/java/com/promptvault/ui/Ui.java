@@ -319,7 +319,8 @@ public class Ui {
     /**
      * Shows autocomplete suggestions under the caret of a text area, like classic IDE autocomplete.
      * Opens by itself after 3 letters (or straight away after / or @), or with Ctrl+Space.
-     * Up/Down choose, Tab or Enter accept, Escape closes.
+     * Up/Down choose, Tab accepts, Escape closes. Enter accepts only once a suggestion was chosen with
+     * the arrow keys (or the list was opened with Ctrl+Space); otherwise it starts a new line as usual.
      */
     public static class SuggestionPopup {
 
@@ -331,6 +332,8 @@ public class Ui {
         private final ListView<Suggestion> list = new ListView<>();
         /** True while a suggestion is being inserted, so that text change does not reopen the popup. */
         private boolean inserting;
+        /** True once the user deliberately picks from the list, so Enter accepts instead of starting a new line. */
+        private boolean chosen;
 
         public SuggestionPopup(TextArea area, PromptService service) {
             this.area = area;
@@ -377,13 +380,18 @@ public class Ui {
                 return;   // Not consumed: the key types normally.
             } else if (event.getCode() == KeyCode.DOWN) {
                 list.getSelectionModel().select(Math.min(selected + 1, list.getItems().size() - 1));
+                chosen = true;
             } else if (event.getCode() == KeyCode.UP) {
                 list.getSelectionModel().select(Math.max(selected - 1, 0));
-            } else if (event.getCode() == KeyCode.TAB || event.getCode() == KeyCode.ENTER) {
+                chosen = true;
+            } else if (event.getCode() == KeyCode.TAB || (event.getCode() == KeyCode.ENTER && chosen)) {
                 accept();
             } else if (event.getCode() == KeyCode.ESCAPE) {
                 popup.hide();
             } else {
+                if (event.getCode() == KeyCode.ENTER) {
+                    popup.hide();   // Not consumed: Enter starts a new line.
+                }
                 return;   // Other keys type normally; the text listener refreshes the suggestions.
             }
             event.consume();
@@ -400,6 +408,7 @@ public class Ui {
             }
             list.getItems().setAll(suggestions);
             list.getSelectionModel().select(0);
+            chosen = forced;
             list.setPrefHeight(suggestions.size() * ROW_HEIGHT + 2);
 
             Point2D caret = caretOnScreen();

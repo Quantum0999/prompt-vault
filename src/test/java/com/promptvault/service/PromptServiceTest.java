@@ -153,6 +153,19 @@ class PromptServiceTest {
     }
 
     @Test
+    void editedExample_becomesYourOwnAndSurvivesRemovingExamples() throws SQLException {
+        promptService.addExamplePrompts();
+        Prompt edited = promptService.getAllPrompts().get(0);
+        edited.setContent(edited.getContent() + "\n- My own extra rule.");
+        promptService.updatePrompt(edited);
+
+        promptService.removeExamplePrompts();
+
+        assertEquals(1, promptService.countPrompts());
+        assertFalse(promptService.getPrompt(edited.getId()).isExample());
+    }
+
+    @Test
     void dataPersistsWhenTheDatabaseIsOpenedAgain() throws SQLException {
         promptService.createPrompt(newPrompt("Persistent", "Still here"));
         database.saveSetting("theme", "DARK");

@@ -127,16 +127,25 @@ public class PromptController {
         return new VBox(3, top, bottom);
     }
 
-    /** Called whenever the library is shown. Reloads the data but keeps any unsaved edits. */
+    /**
+     * Called whenever the library is shown. Reloads the data but keeps any unsaved edits. If the prompt
+     * was deleted elsewhere (for example by "Remove examples"), unsaved edits stay and saving creates it again.
+     */
     public void refresh() {
         reloadCategories();
         reloadList();
-        if (savedPrompt != null && !savedPrompt.isNew() && !isDirty()) {
+        if (savedPrompt != null && !savedPrompt.isNew()) {
             try {
                 Prompt latest = promptService.getPrompt(savedPrompt.getId());
-                if (latest == null) {
+                if (latest == null && isDirty()) {
+                    savedPrompt = new Prompt();
+                    createdLabel.setText("–");
+                    modifiedLabel.setText("–");
+                    versionsLabel.setText("–");
+                    updateEditorState();
+                } else if (latest == null) {
                     closeEditor();
-                } else {
+                } else if (!isDirty()) {
                     loadIntoEditor(latest);
                 }
             } catch (SQLException e) {

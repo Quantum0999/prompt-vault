@@ -6,7 +6,6 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -166,7 +165,12 @@ public class AgentFileService {
 
     /** Rewrites the file from the current prompts (the "Update file", "Overwrite" and "Recreate" buttons). */
     public Path updateFile(AgentInstall install) throws IOException, SQLException {
-        return writeAndSave(install, buildCurrentContent(install));
+        List<Prompt> prompts = getPrompts(install);
+        if (prompts.isEmpty()) {
+            throw new IllegalArgumentException("Every prompt in this file was deleted from the library. "
+                    + "Choose new prompts with Edit prompts, or stop syncing to keep the file as it is.");
+        }
+        return writeAndSave(install, buildContent(prompts));
     }
 
     /** Forgets the install. The file stays in the project untouched. */
@@ -182,11 +186,11 @@ public class AgentFileService {
         Path file = install.getFilePath();
         Path backup = null;
         if (Files.exists(file)) {
-            String existing = Files.readString(file, StandardCharsets.UTF_8);
+            String existing = ContextService.readText(file);
             boolean writtenByUs = sameText(existing, install.getInstalledContent());
             if (!writtenByUs && !sameText(existing, content)) {
-                backup = file.resolveSibling(file.getFileName() + ".bak");
-                Files.copy(file, backup, StandardCopyOption.REPLACE_EXISTING);
+                backup = freeBackupPath(file);
+                Files.copy(file, backup);
             }
         }
         Files.createDirectories(file.getParent());
@@ -209,6 +213,16 @@ public class AgentFileService {
         return backup;
     }
 
+    /** The first free name of "CLAUDE.md.bak", "CLAUDE.md.2.bak", ..., so an earlier backup is never overwritten. */
+    private Path freeBackupPath(Path file) {
+        String name = file.getFileName().toString();
+        Path backup = file.resolveSibling(name + ".bak");
+        for (int i = 2; Files.exists(backup); i++) {
+            backup = file.resolveSibling(name + "." + i + ".bak");
+        }
+        return backup;
+    }
+
     // ----- Checking for drift -----------------------------------------------------------
 
     /** Compares the file on disk with what was written, then the current prompts with what was written. */
@@ -228,7 +242,7 @@ public class AgentFileService {
     /** The file's current text, or an empty string if it no longer exists. */
     public String readFile(AgentInstall install) throws IOException {
         Path file = install.getFilePath();
-        return Files.exists(file) ? Files.readString(file, StandardCharsets.UTF_8) : "";
+        return Files.exists(file) ? ContextService.readText(file) : "";
     }
 
     /** True if the file exists but was not written by Prompt Vault (so installing will replace it). */

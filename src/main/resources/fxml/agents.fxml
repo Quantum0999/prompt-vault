@@ -89,7 +89,7 @@
 
         <VBox fx:id="detail" visible="false">
             <HBox styleClass="pane-toolbar">
-                <Label fx:id="detailProject" styleClass="breadcrumb" minWidth="-Infinity"/>
+                <Label fx:id="detailProject" styleClass="breadcrumb" minWidth="0"/>
                 <Label text="/" styleClass="breadcrumb" minWidth="-Infinity"/>
                 <Label fx:id="detailFile" styleClass="breadcrumb-current" minWidth="0"/>
                 <Label fx:id="statusChip" styleClass="status-chip" minWidth="-Infinity"/>

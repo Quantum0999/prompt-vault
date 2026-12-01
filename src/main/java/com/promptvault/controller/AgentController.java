@@ -7,9 +7,11 @@ import com.promptvault.service.AgentFileService.AgentTarget;
 import com.promptvault.service.AgentFileService.SyncStatus;
 import com.promptvault.service.PromptService.DiffLine;
 import com.promptvault.ui.Ui;
+import javafx.animation.PauseTransition;
 import javafx.beans.property.BooleanProperty;
 import javafx.beans.property.SimpleBooleanProperty;
 import javafx.fxml.FXML;
+import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
@@ -21,6 +23,7 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.stage.DirectoryChooser;
+import javafx.util.Duration;
 
 import java.io.File;
 import java.io.IOException;
@@ -50,6 +53,7 @@ public class AgentController {
     @FXML private Label formTitle;
     @FXML private Button installButton;
     @FXML private TextField pathField;
+    @FXML private Button chooseButton;
     @FXML private Button sampleButton;
     @FXML private ComboBox<AgentTarget> targetBox;
     @FXML private Label targetPathLabel;
@@ -81,6 +85,8 @@ public class AgentController {
     /** Whether each prompt is ticked in the install form, by prompt id. */
     private final Map<Integer, BooleanProperty> promptChecks = new HashMap<>();
     private AgentInstall selected;
+    /** Waits until typing in the folder field pauses before checking the disk again. */
+    private final PauseTransition pathDelay = new PauseTransition(Duration.millis(250));
     private boolean changingSelection;
 
     @FXML
@@ -106,7 +112,8 @@ public class AgentController {
 
         targetBox.getItems().setAll(AgentTarget.values());
         targetBox.valueProperty().addListener((observable, oldValue, newValue) -> updatePreview());
-        pathField.textProperty().addListener((observable, oldValue, newValue) -> updatePreview());
+        pathField.textProperty().addListener((observable, oldValue, newValue) -> pathDelay.playFromStart());
+        pathDelay.setOnFinished(event -> updatePreview());
         promptChoices.setCellFactory(CheckBoxListCell.forListView(prompt -> promptChecks.get(prompt.getId())));
         Ui.show(sampleButton, Files.isDirectory(ContextController.SAMPLE_PROJECT));
     }
@@ -203,6 +210,10 @@ public class AgentController {
         }
         promptChoices.getItems().setAll(prompts);
 
+        // An existing install keeps its folder and tool; changing them would start a second install.
+        for (Node control : List.of(pathField, chooseButton, sampleButton, targetBox)) {
+            control.setDisable(existing != null);
+        }
         if (existing == null) {
             formTitle.setText("Install prompts");
             installButton.setText("Install");
@@ -258,8 +269,8 @@ public class AgentController {
             targetPathLabel.setText(folder.resolve(target.getRelativePath()).toString());
             try {
                 if (agentService.wouldReplaceUntrackedFile(folder, target)) {
-                    warning = target.getRelativePath() + " already exists here. It will be kept as "
-                            + target.getRelativePath() + ".bak before being replaced.";
+                    warning = target.getRelativePath() + " already exists here. A .bak copy of it is kept "
+                            + "before it is replaced.";
                 }
             } catch (SQLException e) {
                 System.err.println("Could not check the existing file: " + e.getMessage());
@@ -361,9 +372,9 @@ public class AgentController {
         switch (status) {
             case PROJECT_EDITED -> {
                 statusExplanation.setText(fileName + " was changed in the project after Prompt Vault wrote it. "
-                        + "Overwrite it with your prompts (the edited file is kept as " + fileName + ".bak), "
+                        + "Overwrite it with your prompts (a .bak copy of the edited file is kept), "
                         + "or stop syncing to keep the edits.");
-                action = "Overwrite with vault version";
+                action = "Overwrite file";
                 showDiff(install.getInstalledContent(), onDisk,
                         "Edits made in the project.  − as Prompt Vault wrote it,  + as it is now.");
             }
@@ -411,14 +422,16 @@ public class AgentController {
         }
         String fileName = selected.getTarget().getRelativePath();
         if (statusOf(selected) == SyncStatus.PROJECT_EDITED && !ui.confirm("Overwrite " + fileName + "?",
-                "The edits made in the project will be replaced by your prompts. A copy of the edited file is kept as "
-                        + fileName + ".bak.", "Overwrite", false)) {
+                "The edits made in the project will be replaced by your prompts. A .bak copy of the edited file "
+                        + "is kept next to it.", "Overwrite", false)) {
             return;
         }
         try {
             Path backup = agentService.updateFile(selected);
             main.showStatus("Updated " + fileName + (backup == null ? "" : " · edits kept in " + backup.getFileName()));
             refresh();
+        } catch (IllegalArgumentException e) {
+            ui.error("Cannot update " + fileName, e.getMessage());
         } catch (IOException | SQLException e) {
             ui.error("Could not write the file", e.getMessage());
         }

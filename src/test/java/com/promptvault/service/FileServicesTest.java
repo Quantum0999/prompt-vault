@@ -154,8 +154,19 @@ class FileServicesTest {
     }
 
     @Test
-    void scanProject_sampleProjectShowsSourcesAndHidesEverythingElse() {
-        Path sample = Path.of("sample-project");
+    void scanProject_sampleProjectShowsSourcesAndHidesEverythingElse() throws IOException {
+        Path sample = tempFolder.resolve("grade-tracker");
+        for (String folder : List.of("src/main/java/com/example/grades", "src/test/java/com/example/grades",
+                "data", "assets", "target/classes")) {
+            Files.createDirectories(sample.resolve(folder));
+        }
+        Files.writeString(sample.resolve("src/main/java/com/example/grades/Main.java"), "public class Main {}\n");
+        Files.writeString(sample.resolve("src/test/java/com/example/grades/GradeCalculatorTest.java"),
+                "class GradeCalculatorTest {}\n");
+        Files.writeString(sample.resolve("data/students.csv"), "name,marks\nAsha,91\n");
+        Files.writeString(sample.resolve(".env"), "SECRET=example\n");
+        Files.write(sample.resolve("assets/logo.png"), new byte[] {(byte) 0x89, 'P', 'N', 'G', 0, 1, 2});
+        Files.write(sample.resolve("target/classes/Main.class"), new byte[] {0, 1, 2, 3});
 
         ScanResult result = contextService.scanProject(sample);
         List<String> names = new ArrayList<>();
@@ -320,5 +331,55 @@ class FileServicesTest {
         assertEquals(SyncStatus.VAULT_UPDATED, agentService.getStatus(onlyInstall()));
         agentService.updateFile(onlyInstall());
         assertFalse(Files.readString(shop.resolve("CLAUDE.md")).contains("## Testing"));
+    }
+
+    @Test
+    void updateFile_refusesWhenEveryPromptWasDeleted() throws Exception {
+        agentService.install(shop, AgentTarget.CLAUDE_CODE, List.of(style));
+        String written = Files.readString(shop.resolve("CLAUDE.md"));
+        promptService.deletePrompt(style.getId());
+
+        assertThrows(IllegalArgumentException.class, () -> agentService.updateFile(onlyInstall()));
+        assertEquals(written, Files.readString(shop.resolve("CLAUDE.md")));
+    }
+
+    @Test
+    void backups_neverOverwriteAnEarlierBackup() throws Exception {
+        Files.writeString(shop.resolve("CLAUDE.md"), "Original team rules");
+        Path first = agentService.install(shop, AgentTarget.CLAUDE_CODE, List.of(style));
+        Files.writeString(shop.resolve("CLAUDE.md"), "Later manual edits");
+
+        Path second = agentService.updateFile(onlyInstall());
+
+        assertEquals("Original team rules", Files.readString(first));
+        assertEquals("Later manual edits", Files.readString(second));
+        assertEquals("CLAUDE.md.2.bak", second.getFileName().toString());
+    }
+
+    @Test
+    void agentFile_inAnOlderEncodingCanStillBeChecked() throws Exception {
+        agentService.install(shop, AgentTarget.CLAUDE_CODE, List.of(style));
+        Files.write(shop.resolve("CLAUDE.md"), new byte[] {'c', 'a', 'f', (byte) 0xE9});   // "café" in Latin-1
+
+        assertEquals(SyncStatus.PROJECT_EDITED, agentService.getStatus(onlyInstall()));
+    }
+
+    @Test
+    void scanProject_leavesOutSecretFiles() throws IOException {
+        for (String name : List.of(".env", ".env.local", "server.pem", "id_rsa")) {
+            Files.writeString(project.resolve(name), "SECRET=1\n");
+        }
+
+        List<String> names = fileNames(contextService.scanProject(project).getRoot());
+
+        assertEquals(List.of("src/Main.java", "src/Student.java", "README.md"), names);
+    }
+
+    @Test
+    void scanProject_recognisesExportsWithWindowsLineEndings() throws IOException {
+        String export = contextService.buildMarkdown(project, List.of(project.resolve("src/Main.java")), "Go").markdown();
+        Files.writeString(project.resolve("demo-context.md"), export.replace("\n", "\r\n"));
+
+        assertEquals(1, contextService.scanProject(project).getExports());
     }
 }

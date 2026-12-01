@@ -158,6 +158,11 @@ public class VersionController {
         showPrompt(selectedPrompt);
     }
 
+    public void focusSearch() {
+        searchField.requestFocus();
+        searchField.selectAll();
+    }
+
     private String searchText() {
         return searchField.getText() == null ? "" : searchField.getText().trim().toLowerCase();
     }

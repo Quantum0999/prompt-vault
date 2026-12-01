@@ -304,8 +304,12 @@ public class MainController {
             }
         });
         shortcuts.put(shortcut(KeyCode.F), () -> {
-            showLibrary();
-            promptController.focusSearch();
+            if (contentArea.getChildren().contains(historyView)) {
+                versionController.focusSearch();   // History has its own search box
+            } else {
+                showLibrary();
+                promptController.focusSearch();
+            }
         });
     }
 

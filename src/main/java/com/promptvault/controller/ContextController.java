@@ -42,6 +42,7 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.function.Consumer;
 
 /**
  * Context Builder: choose a project folder, tick files, add instructions and export one Markdown file.
@@ -102,6 +103,8 @@ public class ContextController {
     private final PauseTransition rebuildDelay = new PauseTransition(Duration.millis(200));
     /** Increases with each rebuild, so that the result of an older, slower rebuild is ignored. */
     private int buildNumber;
+    /** The folder scan in progress, cancelled if another folder is opened before it finishes. */
+    private Task<ScanResult> currentScan;
 
     @FXML
     private void initialize() {
@@ -175,6 +178,7 @@ public class ContextController {
         removeButton.setOnAction(event -> removeItems(List.of(cell.getTreeItem())));
         removeButton.visibleProperty().bind(cell.hoverProperty().or(cell.selectedProperty()));
         cell.setContentDisplay(ContentDisplay.GRAPHIC_ONLY);
+        cell.setPrefWidth(0);   // Long names shorten with "…" instead of pushing the × off screen.
         return cell;
     }
 
@@ -262,6 +266,10 @@ public class ContextController {
             scanProgress.setVisible(false);
             ui.error("Could not read the folder", String.valueOf(scan.getException().getMessage()));
         });
+        if (currentScan != null) {
+            currentScan.cancel();   // A cancelled task never reports its result.
+        }
+        currentScan = scan;
         scanProgress.setVisible(true);
         treeEmpty.setVisible(false);
         fileTree.setRoot(null);
@@ -535,35 +543,59 @@ public class ContextController {
         Ui.show(warningLabel, !warning.isEmpty());
     }
 
-    /** Builds the final document now (not from the preview), after checking that something is selected. */
-    private BuildResult buildForOutput() {
+    /**
+     * Builds the final document from the files on disk now (not from the preview), on a background thread
+     * so a large selection does not freeze the window, then hands it to {@code use}.
+     */
+    private void buildForOutput(Consumer<BuildResult> use) {
         if (selectedFiles().isEmpty()) {
             ui.error("No files selected", "Tick at least one file in the list to include it in the document.");
-            return null;
+            return;
         }
-        BuildResult result = contextService.buildMarkdown(projectRoot, selectedPaths(), instructionsArea.getText());
-        if (result.includedFiles() == 0) {
-            ui.error("No readable files", "None of the selected files could be read. "
-                    + String.join(", ", result.skippedFiles()));
-            return null;
-        }
-        return result;
+        List<Path> files = selectedPaths();
+        String instructions = instructionsArea.getText();
+        Path root = projectRoot;
+        Task<BuildResult> build = new Task<>() {
+            @Override
+            protected BuildResult call() {
+                return contextService.buildMarkdown(root, files, instructions);
+            }
+        };
+        build.setOnSucceeded(event -> {
+            setOutputButtonsDisabled(false);
+            BuildResult result = build.getValue();
+            if (result.includedFiles() == 0) {
+                ui.error("No readable files", "None of the selected files could be read. "
+                        + String.join(", ", result.skippedFiles()));
+            } else {
+                use.accept(result);
+            }
+        });
+        build.setOnFailed(event -> {
+            setOutputButtonsDisabled(false);
+            ui.error("Could not build the document", String.valueOf(build.getException().getMessage()));
+        });
+        setOutputButtonsDisabled(true);
+        startInBackground(build);
+    }
+
+    private void setOutputButtonsDisabled(boolean disabled) {
+        copyButton.setDisable(disabled);
+        exportButton.setDisable(disabled);
     }
 
     @FXML
     private void copyMarkdown() {
-        BuildResult result = buildForOutput();
-        if (result != null) {
-            main.copyToClipboard(result.markdown(), "Copied context for " + Ui.plural(result.includedFiles(), "file"));
-        }
+        buildForOutput(result ->
+                main.copyToClipboard(result.markdown(), "Copied context for " + Ui.plural(result.includedFiles(), "file")));
     }
 
     @FXML
     private void exportMarkdown() {
-        BuildResult result = buildForOutput();
-        if (result == null) {
-            return;
-        }
+        buildForOutput(this::saveExport);
+    }
+
+    private void saveExport(BuildResult result) {
         FileChooser chooser = new FileChooser();
         chooser.setTitle("Export context as Markdown");
         chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("Markdown", "*.md"));

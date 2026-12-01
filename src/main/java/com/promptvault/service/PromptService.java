@@ -117,6 +117,7 @@ public class PromptService {
     /**
      * Saves changes to an existing prompt. If the content changed, the old content is
      * stored as a version first. Both steps happen in one transaction: either both are saved or neither.
+     * An edited example becomes the user's own prompt, so "Remove examples" no longer deletes it.
      */
     public void updatePrompt(Prompt prompt) throws SQLException {
         validate(prompt);
@@ -133,7 +134,7 @@ public class PromptService {
                 }
                 try (PreparedStatement statement = DatabaseManager.prepare(connection,
                         "UPDATE prompts SET title = ?, description = ?, content = ?, category = ?, tags = ?, "
-                                + "favourite = ?, updated_at = ? WHERE id = ?",
+                                + "favourite = ?, is_example = 0, updated_at = ? WHERE id = ?",
                         prompt.getTitle().trim(), clean(prompt.getDescription()), prompt.getContent(),
                         cleanCategory(prompt.getCategory()), String.join(", ", Prompt.parseTags(prompt.getTags())),
                         prompt.isFavourite() ? 1 : 0, now.toString(), prompt.getId())) {
@@ -145,6 +146,7 @@ public class PromptService {
                 throw e;
             }
         }
+        prompt.setExample(false);
         prompt.setUpdatedAt(now);
     }
 
@@ -319,6 +321,7 @@ public class PromptService {
         try (PreparedStatement statement = DatabaseManager.prepare(connection,
                 "SELECT COALESCE(MAX(version_number), 0) + 1 FROM prompt_versions WHERE prompt_id = ?", promptId);
              ResultSet results = statement.executeQuery()) {
+            results.next();   // COALESCE makes sure there is always one row
             nextNumber = results.getInt(1);
         }
         try (PreparedStatement statement = DatabaseManager.prepare(connection,

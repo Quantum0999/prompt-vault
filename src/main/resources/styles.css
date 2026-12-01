@@ -241,6 +241,13 @@
     -fx-background-color: -pv-selected;
 }
 
+/* Sidebar rows sit in a scroll pane that clips the usual outer ring, so draw it inside instead. */
+.toggle-button.nav-item:focus-visible, .button.sidebar-link:focus-visible {
+    -fx-background-color: -pv-accent, -pv-sidebar, -pv-hover;
+    -fx-background-insets: 0, 2, 2;
+    -fx-background-radius: 6, 4, 4;
+}
+
 .nav-label {
     -fx-font-size: 13px;
     -fx-text-fill: -pv-text-secondary;
@@ -394,6 +401,13 @@
 
 .button:pressed, .toggle-button:pressed {
     -fx-background-color: -pv-border-strong, -pv-selected;
+}
+
+.button:focus-visible, .toggle-button:focus-visible {
+    -fx-border-color: -pv-accent;
+    -fx-border-width: 2;
+    -fx-border-insets: -2;
+    -fx-border-radius: 8;
 }
 
 .button:disabled, .toggle-button:disabled {
@@ -1161,6 +1175,7 @@
 
 .version-box {
     -fx-pref-width: 128px;
+    -fx-min-width: 112px;
 }
 
 .compare-arrow .icon {
