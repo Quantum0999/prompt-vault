@@ -45,10 +45,10 @@ The apps are not signed with a paid certificate, which is why macOS and Windows 
 - Choose (or type) a project folder and browse it as a tree with check boxes
 - Earlier Prompt Vault exports saved inside the project are recognised and skipped, so an export never ends up inside the next one
 - Remove files or whole folders from the list with the × that appears on hover, or highlight rows and press Delete; **Restore removed** brings them back. Removing only affects the list, never the files on disk
-- `.git`, `target`, `node_modules`, `.idea`, `build` and similar folders are skipped, as are compiled, binary and very large files (over 512 KB)
+- `.git`, `target`, `node_modules`, `.idea`, `build` and similar folders are skipped, as are compiled, binary and very large files (over 512 KB). Secret files (`.env`, `.env.*`, `.pem` keys and SSH keys) are never included
 - Start the instructions from a library prompt or write your own
 - Preview the generated document, see the file count, total size and an estimated token count (characters ÷ 4)
-- Copy the Markdown to the clipboard or export it as a `.md` file
+- Copy the Markdown to the clipboard or export it as a `.md` file; large selections are built in the background so the window never freezes
 - Unreadable files are listed and skipped instead of stopping the export
 
 **Agent Files**
